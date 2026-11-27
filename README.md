@@ -65,6 +65,7 @@ La notion est marquée comme étudiée quand vous passez à la suivante ; vous p
 - Thème **sombre véritable** par défaut (fond noir `#000`, surfaces gris neutre), accents cyan/bleu sobres.
 - Thème clair **blanc cassé chaud** (`#f7f4ee`), textes encre brune à fort contraste.
 - **Bouton clair/sombre** dans la barre supérieure (préférence conservée localement). Typographies et couleurs de texte revisées pour une lisibilité optimale dans les deux modes.
+- **Navigation adaptative** : barre latérale complète sur Windows, rétractable en rail d'icônes (préférence sauvegardée) ; **menu hamburger** avec tiroir coulissant et voile de fond sur Android/mobile. Le bouton Android ferme d'abord le menu ou la recherche.
 - Icône Windows personnalisée (bouclier dégradé) intégrée à l'exécutable.
 - Tableau de bord avec poids officiels des domaines (16 / 24 / 19 / 27 / 14 %) et progression pondérée.
 - Navigation par domaine et objectif, recherche plein texte (`Ctrl+K`), glossaire bilingue, suivi de progression.

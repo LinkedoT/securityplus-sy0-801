@@ -657,11 +657,8 @@ input.pbq-input:focus { border-color: var(--accent); outline: none; box-shadow: 
   .compare > div + div { border-left: none; border-top: 1px solid var(--border); }
 }
 @media (max-width: 720px) {
-  .app { flex-direction: column; height: 100vh; overflow: hidden; }
-  .sidebar { width: 100%; min-width: 0; height: auto; max-height: 32vh; flex: none; }
-  .brand { padding: 10px 14px; }
-  .nav-scroll { padding: 8px; }
-  .main { height: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; }
+  .app { height: 100vh; overflow: hidden; }
+  .main { width: 100%; min-height: 0; flex: 1; display: flex; flex-direction: column; }
   .content { flex: 1; min-height: 0; overflow-y: auto; }
   .topbar { padding: 0 14px; }
   .search-btn { min-width: 0; }
@@ -782,4 +779,68 @@ input.pbq-input:focus { border-color: var(--accent); outline: none; box-shadow: 
   .visual-card { padding: 16px; }
   .visual-tabs { gap: 4px; }
   .visual-tab { padding: 7px 10px; }
+}
+
+
+/* ---------- Navigation : rail rétractable + tiroir mobile ---------- */
+
+.menu-button {
+  display: none; width: 36px; height: 36px; flex: none; place-items: center;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; transition: border-color 140ms ease, transform 140ms ease;
+}
+.menu-button:hover { border-color: var(--accent); transform: scale(1.05); }
+.rail-toggle {
+  width: 24px; height: 24px; margin-left: auto; flex: none; display: grid; place-items: center;
+  border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1;
+}
+.rail-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.drawer-close { display: none; }
+
+/* Rail d'icônes (Windows) */
+.sidebar.rail { width: 68px; min-width: 68px; }
+.sidebar.rail .brand { justify-content: center; padding: 14px 8px; }
+.sidebar.rail .brand-text, .sidebar.rail .nav-label, .sidebar.rail .nav-text,
+.sidebar.rail .nav-badge, .sidebar.rail .domain-name, .sidebar.rail .domain-weight,
+.sidebar.rail .domain-caret, .sidebar.rail .obj-list, .sidebar.rail .sidebar-foot { display: none; }
+.sidebar.rail .brand-mark { margin: 0; }
+.sidebar.rail .rail-toggle { position: absolute; top: 18px; right: 4px; margin: 0; width: 20px; }
+.sidebar.rail .nav-scroll { padding: 8px 6px; }
+.sidebar.rail .nav-item, .sidebar.rail .domain-head { justify-content: center; padding: 10px 0; min-height: 44px; }
+.sidebar.rail .nav-ico { width: auto; font-size: 17px; }
+.sidebar.rail .domain-dot { width: 12px; height: 12px; }
+.sidebar.rail .domain-block { margin-bottom: 6px; }
+
+/* Tiroir (mobile / Android) */
+.nav-backdrop {
+  display: none; position: fixed; inset: 0; z-index: 200; border: none;
+  background: rgba(0, 0, 0, .62); backdrop-filter: blur(3px); cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .menu-button { display: grid; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 210;
+    width: min(300px, 84vw); min-width: 0; height: 100vh; max-height: none;
+    transform: translateX(-102%); transition: transform 260ms cubic-bezier(.2,.7,.3,1);
+    box-shadow: 20px 0 60px rgba(0,0,0,.5);
+  }
+  .sidebar.open { transform: none; }
+  .nav-backdrop { display: block; }
+  .rail-toggle { display: none; }
+  .drawer-close {
+    display: grid; place-items: center; margin-left: auto; width: 30px; height: 30px; flex: none;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 20px; cursor: pointer;
+  }
+  .brand-text { flex: 1; min-width: 0; }
+  .sidebar.rail { width: min(300px, 84vw); min-width: 0; }
+  .sidebar.rail .brand-text, .sidebar.rail .nav-label, .sidebar.rail .nav-text,
+  .sidebar.rail .nav-badge, .sidebar.rail .domain-name, .sidebar.rail .domain-weight,
+  .sidebar.rail .domain-caret, .sidebar.rail .obj-list, .sidebar.rail .sidebar-foot { display: initial; }
+  .sidebar.rail .nav-label, .sidebar.rail .sidebar-foot { display: block; }
+  .sidebar.rail .obj-list { display: block; }
+  .sidebar.rail .brand { justify-content: flex-start; padding: 18px 18px 16px; }
+  .sidebar.rail .nav-item, .sidebar.rail .domain-head { justify-content: flex-start; padding: 9px 11px; }
 }

@@ -41,7 +41,19 @@ class Boundary extends Component<{ children: ReactNode }, { error: Error | null 
   }
 }
 
-function Sidebar({ segs }: { segs: string[] }) {
+function Sidebar({
+  segs,
+  collapsed,
+  mobileOpen,
+  onClose,
+  onToggle,
+}: {
+  segs: string[]
+  collapsed: boolean
+  mobileOpen: boolean
+  onClose: () => void
+  onToggle: () => void
+}) {
   const { progress } = useProgress()
   const currentObj = segs[0] === 'objective' ? segs[1] : null
   const currentDomain = currentObj ? objectiveById.get(currentObj)?.domain : null
@@ -51,13 +63,16 @@ function Sidebar({ segs }: { segs: string[] }) {
     if (currentDomain && !open.includes(currentDomain)) setOpen((x) => [...x, currentDomain])
   }, [currentDomain])
 
-  const toggle = (id: number) =>
+  const toggle = (id: number) => {
+    if (collapsed) { navigate(`domain/${id}`); onClose(); return }
     setOpen((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))
+  }
+  const go = (path: string) => { navigate(path); onClose() }
 
   const due = totalDue(progress)
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${collapsed ? 'rail' : ''} ${mobileOpen ? 'open' : ''}`}>
       <div className="brand">
         <div className="brand-mark">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -65,18 +80,23 @@ function Sidebar({ segs }: { segs: string[] }) {
             <path d="m8.8 11.6 2.3 2.3 4.3-4.6" />
           </svg>
         </div>
-        <div>
+        <div className="brand-text">
           <div className="brand-title">Security+ SY0-801</div>
           <div className="brand-sub">PLATEFORME D'APPRENTISSAGE</div>
         </div>
+        <button className="rail-toggle" onClick={onToggle} title={collapsed ? 'Déployer le menu' : 'Réduire le menu'} aria-label="Réduire ou déployer le menu">
+          {collapsed ? '›' : '‹'}
+        </button>
+        <button className="drawer-close" onClick={onClose} title="Fermer le menu" aria-label="Fermer le menu">×</button>
       </div>
 
       <div className="nav-scroll">
         <button
           className={`nav-item ${segs.length === 0 ? 'active' : ''}`}
-          onClick={() => navigate('')}
+          onClick={() => go('')}
+          title="Tableau de bord"
         >
-          <span className="nav-ico">◆</span> Tableau de bord
+          <span className="nav-ico">◆</span><span className="nav-text">Tableau de bord</span>
         </button>
 
         <div className="nav-label">Programme officiel</div>
@@ -86,14 +106,14 @@ function Sidebar({ segs }: { segs: string[] }) {
           const dp = domainPercent(d.id, progress)
           return (
             <div className="domain-block" key={d.id}>
-              <button className="domain-head" onClick={() => toggle(d.id)}>
+              <button className="domain-head" onClick={() => toggle(d.id)} title={`Domaine ${d.id} — ${d.fr}`}>
                 <span className="domain-dot" style={{ background: d.color }} />
                 <span className="domain-name">
                   {d.id}. {d.short ?? d.fr}
                   <span className="faint"> · {d.weight}%</span>
                 </span>
                 <span className="domain-weight">{dp}%</span>
-                <span className="faint" style={{ fontSize: 10 }}>{isOpen ? '▾' : '▸'}</span>
+                <span className="faint domain-caret" style={{ fontSize: 10 }}>{isOpen ? '▾' : '▸'}</span>
               </button>
               {isOpen && (
                 <div className="obj-list">
@@ -105,7 +125,7 @@ function Sidebar({ segs }: { segs: string[] }) {
                       <button
                         key={id}
                         className={`obj-item ${active ? 'active' : ''}`}
-                        onClick={() => navigate(`objective/${id}`)}
+                        onClick={() => go(`objective/${id}`)}
                         title={o.title}
                       >
                         <span className="obj-id">{id}</span>
@@ -130,26 +150,29 @@ function Sidebar({ segs }: { segs: string[] }) {
         <div className="nav-label">Réviser</div>
         <button
           className={`nav-item ${segs[0] === 'flashcards' ? 'active' : ''}`}
-          onClick={() => navigate('flashcards')}
+          onClick={() => go('flashcards')}
+          title="Flashcards"
         >
-          <span className="nav-ico">▤</span> Flashcards
+          <span className="nav-ico">▤</span><span className="nav-text">Flashcards</span>
           {due > 0 && (
-            <span className="badge info" style={{ marginLeft: 'auto' }}>
+            <span className="badge info nav-badge" style={{ marginLeft: 'auto' }}>
               {due}
             </span>
           )}
         </button>
         <button
           className={`nav-item ${segs[0] === 'glossary' ? 'active' : ''}`}
-          onClick={() => navigate('glossary')}
+          onClick={() => go('glossary')}
+          title="Glossaire bilingue"
         >
-          <span className="nav-ico">⌕</span> Glossaire bilingue
+          <span className="nav-ico">⌕</span><span className="nav-text">Glossaire bilingue</span>
         </button>
         <button
           className={`nav-item ${segs[0] === 'progress' ? 'active' : ''}`}
-          onClick={() => navigate('progress')}
+          onClick={() => go('progress')}
+          title="Ma progression"
         >
-          <span className="nav-ico">◔</span> Ma progression
+          <span className="nav-ico">◔</span><span className="nav-text">Ma progression</span>
         </button>
       </div>
 
@@ -287,7 +310,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Topbar({ segs, onSearch }: { segs: string[]; onSearch: () => void }) {
+function Topbar({ segs, onSearch, onMenu }: { segs: string[]; onSearch: () => void; onMenu: () => void }) {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try { return (localStorage.getItem('sp801-theme') as 'light' | 'dark') || 'dark' } catch { return 'dark' }
   })
@@ -297,6 +320,11 @@ function Topbar({ segs, onSearch }: { segs: string[]; onSearch: () => void }) {
   }, [theme])
   return (
     <header className="topbar">
+      <button className="menu-button" onClick={onMenu} title="Ouvrir le menu" aria-label="Ouvrir le menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
       <Breadcrumbs segs={segs} />
       <div className="topbar-right">
         <button
@@ -354,6 +382,10 @@ function Shell() {
   const segs = useRoute()
   const [search, setSearch] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('sp801-nav') === 'rail' } catch { return false }
+  })
+  const [mobileOpen, setMobileOpen] = useState(false)
   const { setLastLocation, progress, importData } = useProgress()
   const progressRef = useRef(progress)
   progressRef.current = progress
@@ -379,7 +411,18 @@ function Shell() {
   useEffect(() => {
     const loc = window.location.hash.replace(/^#\/?/, '')
     if (loc) setLastLocation(loc)
+    setMobileOpen(false)
   }, [segs.join('/')])
+
+  useEffect(() => {
+    try { localStorage.setItem('sp801-nav', collapsed ? 'rail' : 'full') } catch { /* stockage indisponible */ }
+  }, [collapsed])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -395,11 +438,13 @@ function Shell() {
   useEffect(() => {
     if (!isNative) return
     const handle = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (mobileOpen) { setMobileOpen(false); return }
+      if (search) { setSearch(false); return }
       if (canGoBack) window.history.back()
       else navigate('')
     })
     return () => { void handle.then((h) => h.remove()) }
-  }, [])
+  }, [mobileOpen, search])
 
   useEffect(() => {
     const onToast = (e: Event) => {
@@ -412,9 +457,16 @@ function Shell() {
 
   return (
     <div className="app">
-      <Sidebar segs={segs} />
+      <Sidebar
+        segs={segs}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        onToggle={() => setCollapsed((v) => !v)}
+      />
+      {mobileOpen && <button className="nav-backdrop" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} />}
       <div className="main">
-        <Topbar segs={segs} onSearch={() => setSearch(true)} />
+        <Topbar segs={segs} onSearch={() => setSearch(true)} onMenu={() => setMobileOpen(true)} />
         <div className="content">
           <div className="fade-in" key={segs.join('/')}>
             <Router segs={segs} />
