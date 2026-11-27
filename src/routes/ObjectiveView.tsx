@@ -7,7 +7,8 @@ import {
   scenariosFor,
 } from '../lib/content'
 import { objectivePercent, useProgress } from '../lib/progress'
-import { isNotionDone, notionsFor } from '../lib/notions'
+import { isNotionDone } from '../lib/notions'
+import { modulesFor } from '../lib/modules'
 import { isUnlocked, unlockHint } from '../lib/learning'
 import { navigate } from '../lib/router'
 import { CoverageBadge, ProgressBar } from '../components/ui'
@@ -163,21 +164,41 @@ export default function ObjectiveView({ objectiveId }: { objectiveId: string }) 
             </div>
           </div>
 
-          <div className="section-title" style={{ marginTop: 30, marginBottom: 10 }}>Plan des notions</div>
-          <div className="card" style={{ padding: 8 }}>
-            {notionsFor(o.id).map((n, i) => {
-              const done = isNotionDone(n.id, progress)
+          <div className="section-title" style={{ marginTop: 30, marginBottom: 10 }}>Modules et notions</div>
+          <div className="stack">
+            {modulesFor(o.id).map((m) => {
+              const seen = m.notions.filter((n) => isNotionDone(n.id, progress)).length
               return (
-                <div key={n.id} className="obj-row" onClick={() => navigate(`objective/${o.id}/notion/${n.id}`)}>
-                  <span className="oid" style={{ color: done ? 'var(--ok)' : domain.color }}>
-                    {done ? '✓' : String(i + 1).padStart(2, '0')}
-                  </span>
-                  <div className="otitle">
-                    {n.title}
-                    <small>{n.visual.type === 'diagram' ? 'Schéma interactif' : 'Simulation'} · {n.explanation.length} blocs d'explication · quiz</small>
+                <section className="module-block" key={m.id}>
+                  <div className="module-head">
+                    <span className="module-num" style={{ background: domain.color }}>M{m.index}</span>
+                    <div className="module-head-text">
+                      <strong>{m.title}</strong>
+                      <small>{m.goal}</small>
+                    </div>
+                    <span className="faint small">{seen}/{m.notions.length} notions · {m.minutes} min</span>
                   </div>
-                  <span className="faint small">{done ? 'Revoir' : 'Ouvrir'} →</span>
-                </div>
+                  <div className="card" style={{ padding: 8 }}>
+                    {m.notions.map((n, i) => {
+                      const done = isNotionDone(n.id, progress)
+                      return (
+                        <div key={n.id} className="obj-row" onClick={() => navigate(`objective/${o.id}/notion/${n.id}`)}>
+                          <span className="oid" style={{ color: done ? 'var(--ok)' : domain.color }}>
+                            {done ? '✓' : String(i + 1).padStart(2, '0')}
+                          </span>
+                          <div className="otitle">
+                            {n.title}
+                            <small>{n.visual.type === 'diagram' ? 'Schéma interactif' : 'Simulation'} · explication + quiz</small>
+                          </div>
+                          <span className="faint small">{done ? 'Revoir' : 'Ouvrir'} →</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <button className="btn btn-sm btn-ghost" onClick={() => navigate(`objective/${o.id}/recap/${m.id}`)}>
+                    Voir le récapitulatif du module →
+                  </button>
+                </section>
               )
             })}
           </div>

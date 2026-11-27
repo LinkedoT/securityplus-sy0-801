@@ -53,6 +53,10 @@ export default function Dashboard() {
             <span><strong>{studied.length}</strong> notions étudiées</span>
             <span><strong>{remaining.length}</strong> notions à apprendre</span>
           </div>
+          <div className="learn-hero-links">
+            <button onClick={() => navigate('map')}>◈ Carte du programme</button>
+            <button onClick={() => navigate('notions')}>▦ Toutes les notions</button>
+          </div>
         </div>
       </section>
 

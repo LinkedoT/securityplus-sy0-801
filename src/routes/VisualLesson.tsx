@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { BlockView } from '../engines/LessonRenderer'
 import { notionById, notionsFor, isNotionDone, type Notion } from '../lib/notions'
+import { moduleOf } from '../lib/modules'
+import { relatedNotions } from '../lib/links'
 import { objectiveById, domainById } from '../lib/content'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
@@ -103,10 +105,19 @@ export default function VisualLesson({
 
   const done = isNotionDone(notion.id, progress)
 
+  const currentModule = moduleOf(notion)
+  const nextModule = next ? moduleOf(next) : undefined
+  const related = relatedNotions(notion, 3)
+
   const finish = () => {
     completeNotion(objectiveId, notion.id)
-    if (next) navigate(`objective/${objectiveId}/notion/${next.id}`)
-    else navigate(`objective/${objectiveId}`)
+    if (currentModule && (!nextModule || nextModule.id !== currentModule.id)) {
+      navigate(`objective/${objectiveId}/recap/${currentModule.id}`)
+    } else if (next) {
+      navigate(`objective/${objectiveId}/notion/${next.id}`)
+    } else {
+      navigate(`objective/${objectiveId}`)
+    }
   }
 
   const onTouchStart = (e: TouchEvent) => {
@@ -192,6 +203,25 @@ export default function VisualLesson({
           </>
         )}
       </div>
+
+      {related.length > 0 && (
+        <div className="related-block">
+          <div className="section-title" style={{ marginBottom: 8 }}>Voir aussi</div>
+          <div className="related-grid">
+            {related.map((r) => (
+              <button
+                key={r.notion.id}
+                className="related-card"
+                onClick={() => navigate(`objective/${r.objectiveId}/notion/${r.notion.id}`)}
+              >
+                <span className="mono-sm">{r.objectiveId}</span>
+                <strong>{r.notion.title}</strong>
+                <small>Lien : {r.shared}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="visual-footer">
         <button className="btn btn-sm btn-ghost" onClick={() => navigate(`objective/${objectiveId}`)}>← Plan de l'objectif</button>

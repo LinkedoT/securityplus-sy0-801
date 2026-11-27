@@ -21,6 +21,9 @@ import ProgressView from './routes/ProgressView'
 import GlossaryView from './routes/GlossaryView'
 import DomainsView from './routes/DomainsView'
 import BottomTabs from './components/BottomTabs'
+import ProgramMap from './engines/ProgramMap'
+import NotionsDeck from './routes/NotionsDeck'
+import ModuleRecap from './components/ModuleRecap'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -149,6 +152,22 @@ function Sidebar({
           )
         })}
 
+        <div className="nav-label">Explorer</div>
+        <button
+          className={`nav-item ${segs[0] === 'map' ? 'active' : ''}`}
+          onClick={() => go('map')}
+          title="Carte du programme"
+        >
+          <span className="nav-ico">◈</span><span className="nav-text">Carte du programme</span>
+        </button>
+        <button
+          className={`nav-item ${segs[0] === 'notions' ? 'active' : ''}`}
+          onClick={() => go('notions')}
+          title="Toutes les notions"
+        >
+          <span className="nav-ico">▦</span><span className="nav-text">Toutes les notions</span>
+        </button>
+
         <div className="nav-label">Réviser</div>
         <button
           className={`nav-item ${segs[0] === 'flashcards' ? 'active' : ''}`}
@@ -193,6 +212,7 @@ const TAB_LABEL: Record<string, string> = {
   quiz: 'Quiz',
   lab: 'Exercice pratique',
   scenario: 'Scénario',
+  recap: 'Récapitulatif',
 }
 
 function useCompactNav() {
@@ -235,6 +255,12 @@ function Breadcrumbs({ segs }: { segs: string[] }) {
   } else if (segs[0] === 'domains') {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Les domaines' })
+  } else if (segs[0] === 'map') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Carte du programme' })
+  } else if (segs[0] === 'notions') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Toutes les notions' })
   }
   const hidden = compact && items.length > 2
   const shown = hidden ? items.slice(-2) : items
@@ -399,9 +425,14 @@ function Router({ segs, focusMode, onToggleFocus }: { segs: string[]; focusMode:
   switch (segs[0]) {
     case 'domains':
       return <DomainsView />
+    case 'map':
+      return <ProgramMap />
+    case 'notions':
+      return <NotionsDeck />
     case 'domain':
       return <DomainView id={Number(segs[1])} />
     case 'objective':
+      if (segs[2] === 'recap') return <ModuleRecap objectiveId={segs[1]} moduleId={segs[3]} />
       if (segs[2] === 'notion') return <VisualLesson objectiveId={segs[1]} notionId={segs[3]} focusMode={focusMode} onToggleFocus={onToggleFocus} />
       if (segs[2] === 'lesson') return <LessonView objectiveId={segs[1]} lessonId={segs[3]} />
       if (segs[2] === 'flashcards') return <FlashcardsView objectiveId={segs[1]} />

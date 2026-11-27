@@ -39,6 +39,15 @@ Application de bureau **100 % hors ligne** couvrant l'intégralité des **27 obj
 
 Chaque notion est rattachée à une **référence réelle** (livre, chapitre, page) ou, lorsqu'aucun des quatre livres ne la contient, au **référentiel officiel** avec un badge explicite « Hors livres ». Aucune attribution mensongère.
 
+## Organisation du programme
+
+- **Modules thématiques** : chaque objectif est découpé en 2–3 modules (titre court, objectif d'apprentissage, durée, notions), visibles dans sa fiche et dans le lecteur.
+- **Dashboard en galerie de cartes** : un domaine = une carte avec aperçu, progression et accès direct au parcours ; boutons « Carte du programme » et « Toutes les notions ».
+- **Carte du programme** : mind map zoomable et déplaçable (27 objectifs, 5 domaines, progression en couleur), toucher un nœud pour l'ouvrir.
+- **Deck de notions** : 100 cartes filtrables par statut (à apprendre / à revoir / maîtrisées), par type (schéma / simulation) et triables, avec mini-aperçu.
+- **Récapitulatif de module** : points clés et liste des notions, accessible depuis la fiche objectif et automatiquement à la fin d'un module.
+- **Liens transversaux « Voir aussi »** : chaque notion propose 3 notions reliées par mots-clés, pour créer des connexions entre concepts.
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :
