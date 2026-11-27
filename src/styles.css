@@ -844,3 +844,58 @@ input.pbq-input:focus { border-color: var(--accent); outline: none; box-shadow: 
   .sidebar.rail .brand { justify-content: flex-start; padding: 18px 18px 16px; }
   .sidebar.rail .nav-item, .sidebar.rail .domain-head { justify-content: flex-start; padding: 9px 11px; }
 }
+
+
+/* ---------- Barre d'onglets basse (Android) ---------- */
+.bottom-tabs { display: none; }
+
+/* ---------- Mode focus ---------- */
+.focus-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 650; cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+.focus-btn:hover { border-color: var(--accent); color: var(--accent); }
+.visual-head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.swipe-hint { text-align: right; }
+.focus-exit {
+  position: fixed; top: 16px; right: 18px; z-index: 250;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 12.5px; font-weight: 650; box-shadow: var(--shadow);
+}
+.focus-exit span { color: var(--accent); font-size: 15px; }
+.app.focus-mode .sidebar,
+.app.focus-mode .topbar,
+.app.focus-mode .bottom-tabs,
+.app.focus-mode .nav-backdrop { display: none !important; }
+.app.focus-mode .main { width: 100%; }
+.app.focus-mode .content-inner { max-width: 980px; padding-top: 46px; }
+
+/* ---------- Palette enrichie ---------- */
+.search-group-label {
+  padding: 10px 13px 4px; font-family: var(--mono); font-size: 9.5px;
+  text-transform: uppercase; letter-spacing: .14em; color: var(--faint); font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .bottom-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    backdrop-filter: blur(14px); border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-tab {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    min-height: 58px; padding: 8px 4px; border: none; background: none;
+    color: var(--faint); font-size: 10.5px; font-weight: 600; cursor: pointer;
+  }
+  .bottom-tab-icon { font-size: 19px; line-height: 1; }
+  .bottom-tab.active { color: var(--accent); }
+  .content-inner { padding-bottom: 96px; }
+  .visual-head-top { align-items: flex-start; }
+  .swipe-hint { text-align: left; }
+  .focus-btn { padding: 7px 11px; }
+}

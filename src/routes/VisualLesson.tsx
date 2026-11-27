@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { BlockView } from '../engines/LessonRenderer'
 import { notionById, notionsFor, isNotionDone, type Notion } from '../lib/notions'
 import { objectiveById, domainById } from '../lib/content'
@@ -49,25 +49,48 @@ function MiniQuiz({ question, onPass }: { question: QuizQuestion; onPass: () => 
   )
 }
 
-export default function VisualLesson({ objectiveId, notionId }: { objectiveId: string; notionId?: string }) {
+export default function VisualLesson({
+  objectiveId,
+  notionId,
+  focusMode,
+  onToggleFocus,
+}: {
+  objectiveId: string
+  notionId?: string
+  focusMode: boolean
+  onToggleFocus: () => void
+}) {
   const { progress, completeNotion, setLastLocation } = useProgress()
   const [step, setStep] = useState<Step>(0)
+  const touch = useRef<{ x: number; y: number } | null>(null)
   const notion = useMemo(
     () => (notionId ? notionById(notionId) : notionsFor(objectiveId)[0]),
     [notionId, objectiveId]
   )
   const o = objectiveById.get(objectiveId)
   const domain = o ? domainById.get(o.domain) : undefined
+  const all = notionsFor(objectiveId)
+  const idx = all.findIndex((n) => n.id === notion?.id)
+  const next: Notion | undefined = all[idx + 1]
+  const prev: Notion | undefined = all[idx - 1]
 
-  useEffect(() => {
-    setStep(0)
-  }, [notion?.id, objectiveId])
+  useEffect(() => { setStep(0) }, [notion?.id, objectiveId])
 
   useEffect(() => {
     if (!notion) return
     const path = `objective/${objectiveId}/notion/${notion.id}`
     if (progress.lastLocation !== path) setLastLocation(path)
   }, [notion, objectiveId, progress.lastLocation, setLastLocation])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return
+      if (e.key === 'ArrowRight' && next) navigate(`objective/${objectiveId}/notion/${next.id}`)
+      if (e.key === 'ArrowLeft' && prev) navigate(`objective/${objectiveId}/notion/${prev.id}`)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [next, prev, objectiveId])
 
   if (!o || !notion) {
     return (
@@ -78,9 +101,6 @@ export default function VisualLesson({ objectiveId, notionId }: { objectiveId: s
     )
   }
 
-  const all = notionsFor(objectiveId)
-  const idx = all.findIndex((n) => n.id === notion.id)
-  const next: Notion | undefined = all[idx + 1]
   const done = isNotionDone(notion.id, progress)
 
   const finish = () => {
@@ -89,11 +109,29 @@ export default function VisualLesson({ objectiveId, notionId }: { objectiveId: s
     else navigate(`objective/${objectiveId}`)
   }
 
+  const onTouchStart = (e: TouchEvent) => {
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+  }
+  const onTouchEnd = (e: TouchEvent) => {
+    if (!touch.current) return
+    const dx = e.changedTouches[0].clientX - touch.current.x
+    const dy = e.changedTouches[0].clientY - touch.current.y
+    touch.current = null
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.4) return
+    if (dx < 0 && next) navigate(`objective/${objectiveId}/notion/${next.id}`)
+    if (dx > 0 && prev) navigate(`objective/${objectiveId}/notion/${prev.id}`)
+  }
+
   return (
-    <div className="content-inner visual-lesson">
+    <div className="content-inner visual-lesson" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="visual-head">
-        <div className="eyebrow" style={{ color: domain?.color }}>
-          Domaine {o.domain} · Objectif {o.id} · Notion {idx + 1}/{all.length}
+        <div className="visual-head-top">
+          <div className="eyebrow" style={{ color: domain?.color }}>
+            Domaine {o.domain} · Objectif {o.id} · Notion {idx + 1}/{all.length}
+          </div>
+          <button className="focus-btn" onClick={onToggleFocus} title="Mode focus">
+            {focusMode ? '✕ Quitter' : '◎ Mode focus'}
+          </button>
         </div>
         <h1 className="page-title">{notion.title}</h1>
         <div className="visual-tabs">
@@ -157,7 +195,7 @@ export default function VisualLesson({ objectiveId, notionId }: { objectiveId: s
 
       <div className="visual-footer">
         <button className="btn btn-sm btn-ghost" onClick={() => navigate(`objective/${objectiveId}`)}>← Plan de l'objectif</button>
-        <span className="faint small">{all.filter((n) => isNotionDone(n.id, progress)).length} / {all.length} notions étudiées</span>
+        <span className="faint small swipe-hint">Glissez ou utilisez ← → pour changer de notion · {all.filter((n) => isNotionDone(n.id, progress)).length}/{all.length} étudiées</span>
       </div>
     </div>
   )

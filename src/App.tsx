@@ -19,6 +19,8 @@ import LabView from './routes/LabView'
 import ScenarioView from './routes/ScenarioView'
 import ProgressView from './routes/ProgressView'
 import GlossaryView from './routes/GlossaryView'
+import DomainsView from './routes/DomainsView'
+import BottomTabs from './components/BottomTabs'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -215,6 +217,9 @@ function Breadcrumbs({ segs }: { segs: string[] }) {
   } else if (segs[0] === 'glossary') {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Glossaire bilingue' })
+  } else if (segs[0] === 'domains') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Les domaines' })
   }
   return (
     <div className="crumbs">
@@ -234,20 +239,41 @@ function Breadcrumbs({ segs }: { segs: string[] }) {
   )
 }
 
-function SearchOverlay({ onClose }: { onClose: () => void }) {
+function SearchOverlay({
+  onClose,
+  onFocus,
+  onToggleTheme,
+}: {
+  onClose: () => void
+  onFocus: () => void
+  onToggleTheme: () => void
+}) {
+  const { progress } = useProgress()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
-  const results = useMemo(() => searchAll(q), [q])
+  const results = useMemo(() => (q.length >= 2 ? searchAll(q) : []), [q])
 
-  useEffect(() => {
-    inputRef.current?.focus()
-  }, [])
+  const actions = [
+    { id: 'home', label: 'Aller au tableau de bord', icon: '⌂', run: () => navigate('') },
+    { id: 'domains', label: 'Voir les cinq domaines', icon: '◫', run: () => navigate('domains') },
+    { id: 'resume', label: 'Reprendre la dernière notion', icon: '▶', run: () => navigate(progress.lastLocation || '') },
+    { id: 'cards', label: 'Réviser les flashcards', icon: '▤', run: () => navigate('flashcards') },
+    { id: 'progress', label: 'Ouvrir ma progression', icon: '◔', run: () => navigate('progress') },
+    { id: 'focus', label: 'Activer le mode focus', icon: '◎', run: onFocus },
+    { id: 'theme', label: 'Basculer clair / sombre', icon: '☾', run: onToggleTheme },
+  ]
+  const shownActions = q.length >= 2
+    ? actions.filter((a) => a.label.toLowerCase().includes(q.toLowerCase())).slice(0, 5)
+    : actions.slice(0, 6)
+  const total = shownActions.length + results.length
 
+  useEffect(() => { inputRef.current?.focus() }, [])
   useEffect(() => setSel(0), [q])
 
-  const go = (doc: SearchDoc) => {
-    navigate(doc.path)
+  const run = (i: number) => {
+    if (i < shownActions.length) shownActions[i].run()
+    else if (results[i - shownActions.length]) navigate(results[i - shownActions.length].path)
     onClose()
   }
 
@@ -257,67 +283,62 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
         <input
           ref={inputRef}
           className="search-input"
-          placeholder="Rechercher un terme, un objectif, une leçon…"
+          placeholder="Rechercher un terme, un objectif, une action…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') onClose()
-            if (e.key === 'ArrowDown') {
-              e.preventDefault()
-              setSel((s) => Math.min(results.length - 1, s + 1))
-            }
-            if (e.key === 'ArrowUp') {
-              e.preventDefault()
-              setSel((s) => Math.max(0, s - 1))
-            }
-            if (e.key === 'Enter' && results[sel]) go(results[sel])
+            if (e.key === 'ArrowDown') { e.preventDefault(); setSel((v) => Math.min(total - 1, v + 1)) }
+            if (e.key === 'ArrowUp') { e.preventDefault(); setSel((v) => Math.max(0, v - 1)) }
+            if (e.key === 'Enter' && total > 0) run(sel)
           }}
         />
         <div className="search-results">
-          {q.length < 2 && (
-            <div className="faint small" style={{ padding: '18px 12px' }}>
-              Saisissez au moins deux caractères. La recherche couvre les 27 objectifs, les leçons,
-              les termes officiels et les flashcards.
-            </div>
+          {shownActions.length > 0 && (
+            <>
+              <div className="search-group-label">Actions rapides</div>
+              {shownActions.map((a, i) => (
+                <div key={a.id} className={`search-result ${i === sel ? 'sel' : ''}`} onMouseEnter={() => setSel(i)} onClick={() => run(i)}>
+                  <span className="sr-kind">⏎</span>
+                  <span><span className="sr-title">{a.icon} {a.label}</span></span>
+                </div>
+              ))}
+            </>
           )}
-          {q.length >= 2 && results.length === 0 && (
-            <div className="faint small" style={{ padding: '18px 12px' }}>
-              Aucun résultat pour « {q} ».
-            </div>
+          {q.length >= 2 && results.length > 0 && (
+            <>
+              <div className="search-group-label">Contenu</div>
+              {results.map((r, i) => {
+                const idx = shownActions.length + i
+                return (
+                  <div key={r.kind + r.title + i} className={`search-result ${idx === sel ? 'sel' : ''}`} onMouseEnter={() => setSel(idx)} onClick={() => run(idx)}>
+                    <span className="sr-kind">{r.kind}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="sr-title">{r.title}</div>
+                      <div className="sr-sub">{r.sub}</div>
+                    </div>
+                  </div>
+                )
+              })}
+            </>
           )}
-          {results.map((r, i) => (
-            <div
-              key={r.kind + r.title + i}
-              className={`search-result ${i === sel ? 'sel' : ''}`}
-              onMouseEnter={() => setSel(i)}
-              onClick={() => go(r)}
-            >
-              <span className="sr-kind">{r.kind}</span>
-              <div style={{ minWidth: 0 }}>
-                <div className="sr-title">{r.title}</div>
-                <div className="sr-sub">{r.sub}</div>
-              </div>
-            </div>
-          ))}
+          {q.length >= 2 && total === 0 && <div className="faint small" style={{ padding: '18px 12px' }}>Aucun résultat pour « {q} ».</div>}
         </div>
         <div className="search-foot">
-          <span>↑↓ naviguer</span>
-          <span>↵ ouvrir</span>
-          <span>esc fermer</span>
+          <span>↑↓ naviguer</span><span>↵ ouvrir</span><span>esc fermer</span>
         </div>
       </div>
     </div>
   )
 }
 
-function Topbar({ segs, onSearch, onMenu }: { segs: string[]; onSearch: () => void; onMenu: () => void }) {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try { return (localStorage.getItem('sp801-theme') as 'light' | 'dark') || 'dark' } catch { return 'dark' }
-  })
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try { localStorage.setItem('sp801-theme', theme) } catch { /* stockage indisponible */ }
-  }, [theme])
+function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme }: {
+  segs: string[]
+  onSearch: () => void
+  onMenu: () => void
+  theme: 'light' | 'dark'
+  onToggleTheme: () => void
+}) {
   return (
     <header className="topbar">
       <button className="menu-button" onClick={onMenu} title="Ouvrir le menu" aria-label="Ouvrir le menu">
@@ -329,7 +350,7 @@ function Topbar({ segs, onSearch, onMenu }: { segs: string[]; onSearch: () => vo
       <div className="topbar-right">
         <button
           className="theme-toggle"
-          onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onClick={onToggleTheme}
           title={theme === 'light' ? 'Passer en thème sombre' : 'Passer en thème clair'}
           aria-label="Basculer le thème"
         >
@@ -354,13 +375,15 @@ function Topbar({ segs, onSearch, onMenu }: { segs: string[]; onSearch: () => vo
   )
 }
 
-function Router({ segs }: { segs: string[] }) {
+function Router({ segs, focusMode, onToggleFocus }: { segs: string[]; focusMode: boolean; onToggleFocus: () => void }) {
   if (segs.length === 0) return <Dashboard />
   switch (segs[0]) {
+    case 'domains':
+      return <DomainsView />
     case 'domain':
       return <DomainView id={Number(segs[1])} />
     case 'objective':
-      if (segs[2] === 'notion') return <VisualLesson objectiveId={segs[1]} notionId={segs[3]} />
+      if (segs[2] === 'notion') return <VisualLesson objectiveId={segs[1]} notionId={segs[3]} focusMode={focusMode} onToggleFocus={onToggleFocus} />
       if (segs[2] === 'lesson') return <LessonView objectiveId={segs[1]} lessonId={segs[3]} />
       if (segs[2] === 'flashcards') return <FlashcardsView objectiveId={segs[1]} />
       if (segs[2] === 'quiz') return <QuizView objectiveId={segs[1]} />
@@ -386,6 +409,10 @@ function Shell() {
     try { return localStorage.getItem('sp801-nav') === 'rail' } catch { return false }
   })
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [focusMode, setFocusMode] = useState(false)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try { return (localStorage.getItem('sp801-theme') as 'light' | 'dark') || 'dark' } catch { return 'dark' }
+  })
   const { setLastLocation, progress, importData } = useProgress()
   const progressRef = useRef(progress)
   progressRef.current = progress
@@ -412,6 +439,7 @@ function Shell() {
     const loc = window.location.hash.replace(/^#\/?/, '')
     if (loc) setLastLocation(loc)
     setMobileOpen(false)
+    setFocusMode(false)
   }, [segs.join('/')])
 
   useEffect(() => {
@@ -419,7 +447,17 @@ function Shell() {
   }, [collapsed])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false) }
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('sp801-theme', theme) } catch { /* stockage indisponible */ }
+  }, [theme])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setMobileOpen(false); setFocusMode(false) }
+      if (e.key === '/' && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault(); setSearch(true)
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -438,13 +476,14 @@ function Shell() {
   useEffect(() => {
     if (!isNative) return
     const handle = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (focusMode) { setFocusMode(false); return }
       if (mobileOpen) { setMobileOpen(false); return }
       if (search) { setSearch(false); return }
       if (canGoBack) window.history.back()
       else navigate('')
     })
     return () => { void handle.then((h) => h.remove()) }
-  }, [mobileOpen, search])
+  }, [mobileOpen, search, focusMode])
 
   useEffect(() => {
     const onToast = (e: Event) => {
@@ -455,8 +494,10 @@ function Shell() {
     return () => window.removeEventListener('sp801:toast', onToast)
   }, [])
 
+  const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))
+
   return (
-    <div className="app">
+    <div className={`app ${focusMode ? 'focus-mode' : ''}`}>
       <Sidebar
         segs={segs}
         collapsed={collapsed}
@@ -466,14 +507,26 @@ function Shell() {
       />
       {mobileOpen && <button className="nav-backdrop" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} />}
       <div className="main">
-        <Topbar segs={segs} onSearch={() => setSearch(true)} onMenu={() => setMobileOpen(true)} />
+        <Topbar
+          segs={segs}
+          onSearch={() => setSearch(true)}
+          onMenu={() => setMobileOpen(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
         <div className="content">
           <div className="fade-in" key={segs.join('/')}>
-            <Router segs={segs} />
+            <Router segs={segs} focusMode={focusMode} onToggleFocus={() => setFocusMode((v) => !v)} />
           </div>
         </div>
       </div>
-      {search && <SearchOverlay onClose={() => setSearch(false)} />}
+      {!focusMode && <BottomTabs onSearch={() => setSearch(true)} />}
+      {focusMode && (
+        <button className="focus-exit" onClick={() => setFocusMode(false)}>
+          Quitter le mode focus <span>✕</span>
+        </button>
+      )}
+      {search && <SearchOverlay onClose={() => setSearch(false)} onFocus={() => setFocusMode(true)} onToggleTheme={toggleTheme} />}
       {msg && <div className="toast">{msg}</div>}
     </div>
   )
