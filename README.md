@@ -66,6 +66,7 @@ La notion est marquée comme étudiée quand vous passez à la suivante ; vous p
 - Thème clair **blanc cassé chaud** (`#f7f4ee`), textes encre brune à fort contraste.
 - **Bouton clair/sombre** dans la barre supérieure (préférence conservée localement). Typographies et couleurs de texte revisées pour une lisibilité optimale dans les deux modes.
 - **Navigation adaptative** : barre latérale complète sur Windows, rétractable en rail d'icônes (préférence sauvegardée) ; **menu hamburger** avec tiroir coulissant et voile de fond sur Android/mobile. Le bouton Android ferme d'abord le mode focus, puis le menu, puis la recherche.
+- **Schémas adaptés à Android** : sur écran étroit, chaque schéma est rendu comme une colonne de cartes tactiles (étapes reliées, explications au toucher) et chaque matrice comme une liste de lignes dépliables — **aucun défilement horizontal**. Sur Windows, le SVG interactif agrandissable est conservé.
 - **Barre d'onglets basse sur Android** : Accueil / Domaines / Recherche / Progression, accessible au pouce.
 - **Palette de commandes enrichie** : `Ctrl+K` (ou `/`) ouvre recherche + actions rapides (reprise, domaines, flashcards, progression, mode focus, bascule de thème).
 - **Swipe entre notions** sur tactile et flèches ← → sur ordinateur ; indice affiché sous la leçon.

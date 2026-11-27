@@ -1,6 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Diagram } from '../lib/types'
 import { Rich } from '../components/ui'
+import MobileDiagram from './MobileDiagram'
+
+function useCompact() {
+  const [compact, setCompact] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 720px)')
+    const handler = (e: MediaQueryListEvent) => setCompact(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
+  return compact
+}
 
 const KIND_FILL: Record<string, string> = {
   artifact: 'var(--node-artifact)',
@@ -30,6 +44,9 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
   const [order, setOrder] = useState<string[]>([])
   const [orderError, setOrderError] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const compact = useCompact()
+
+  if (compact) return <MobileDiagram diagram={diagram} />
 
   if (diagram.kind === 'matrix' && diagram.matrix) {
     return (
