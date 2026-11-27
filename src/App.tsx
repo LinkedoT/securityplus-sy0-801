@@ -188,13 +188,28 @@ function Sidebar({
 
 const TAB_LABEL: Record<string, string> = {
   lesson: 'Leçon',
+  notion: 'Notion',
   flashcards: 'Flashcards',
   quiz: 'Quiz',
   lab: 'Exercice pratique',
   scenario: 'Scénario',
 }
 
+function useCompactNav() {
+  const [compact, setCompact] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 720px)')
+    const handler = (e: MediaQueryListEvent) => setCompact(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
+  return compact
+}
+
 function Breadcrumbs({ segs }: { segs: string[] }) {
+  const compact = useCompactNav()
   const items: { label: string; path?: string }[] = []
   if (segs.length === 0) items.push({ label: 'Tableau de bord' })
   else if (segs[0] === 'domain') {
@@ -221,17 +236,21 @@ function Breadcrumbs({ segs }: { segs: string[] }) {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Les domaines' })
   }
+  const hidden = compact && items.length > 2
+  const shown = hidden ? items.slice(-2) : items
+
   return (
     <div className="crumbs">
-      {items.map((it, i) => (
-        <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          {i > 0 && <span className="sep">/</span>}
-          {it.path !== undefined && i < items.length - 1 ? (
-            <button className="crumb-link" onClick={() => navigate(it.path!)}>
+      {hidden && <button className="crumb-more" onClick={() => navigate('')} title="Retour au tableau de bord">…</button>}
+      {shown.map((it, i) => (
+        <span className="crumb-part" key={i}>
+          {(i > 0 || hidden) && <span className="sep">/</span>}
+          {it.path !== undefined && i < shown.length - 1 ? (
+            <button className="crumb-link" onClick={() => navigate(it.path!)} title={it.label}>
               {it.label}
             </button>
           ) : (
-            <span className={i === items.length - 1 ? 'current' : ''}>{it.label}</span>
+            <span className="current" title={it.label}>{it.label}</span>
           )}
         </span>
       ))}

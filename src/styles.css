@@ -153,11 +153,14 @@ kbd { background: var(--elev); border: 1px solid var(--border); border-bottom-wi
   display: flex; align-items: center; gap: 16px; padding: 0 26px;
   background: rgba(10,17,32,.82); backdrop-filter: blur(14px); z-index: 20;
 }
-.crumbs { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--faint); min-width: 0; }
-.crumbs .sep { opacity: .5; }
-.crumbs .current { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.crumb-link { color: var(--muted); cursor: pointer; background: none; border: none; font-size: 12.5px; padding: 0; }
+.crumbs { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--faint); min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; }
+.crumb-part { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1; }
+.crumbs .sep { opacity: .5; flex: none; }
+.crumbs .current { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; min-width: 0; }
+.crumb-link { color: var(--muted); cursor: pointer; background: none; border: none; font-size: 12.5px; padding: 0; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
 .crumb-link:hover { color: var(--accent); text-decoration: none; }
+.crumb-more { border: none; background: none; color: var(--faint); cursor: pointer; font-size: 16px; padding: 0 2px; flex: none; }
+.crumb-more:hover { color: var(--accent); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .search-btn {
   display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border);
