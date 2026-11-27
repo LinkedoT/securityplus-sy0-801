@@ -7,6 +7,7 @@ import {
   scenariosFor,
 } from '../lib/content'
 import { objectivePercent, useProgress } from '../lib/progress'
+import { isNotionDone, notionsFor } from '../lib/notions'
 import { isUnlocked, unlockHint } from '../lib/learning'
 import { navigate } from '../lib/router'
 import { CoverageBadge, ProgressBar } from '../components/ui'
@@ -162,24 +163,20 @@ export default function ObjectiveView({ objectiveId }: { objectiveId: string }) 
             </div>
           </div>
 
-          <div className="section-title" style={{ marginTop: 30, marginBottom: 10 }}>Plan des leçons</div>
+          <div className="section-title" style={{ marginTop: 30, marginBottom: 10 }}>Plan des notions</div>
           <div className="card" style={{ padding: 8 }}>
-            {ls.map((l) => {
-              const done = doneLessons.includes(l.id)
+            {notionsFor(o.id).map((n, i) => {
+              const done = isNotionDone(n.id, progress)
               return (
-                <div
-                  key={l.id}
-                  className="obj-row"
-                  onClick={() => navigate(`objective/${o.id}/lesson/${l.id}`)}
-                >
-                  <span className={`oid ${done ? '' : ''}`} style={{ color: done ? 'var(--ok)' : domain.color }}>
-                    {done ? '✓' : String(l.order).padStart(2, '0')}
+                <div key={n.id} className="obj-row" onClick={() => navigate(`objective/${o.id}/notion/${n.id}`)}>
+                  <span className="oid" style={{ color: done ? 'var(--ok)' : domain.color }}>
+                    {done ? '✓' : String(i + 1).padStart(2, '0')}
                   </span>
                   <div className="otitle">
-                    {l.title}
-                    <small>{l.minutes} min · {l.blocks.length} blocs</small>
+                    {n.title}
+                    <small>{n.visual.type === 'diagram' ? 'Schéma interactif' : 'Simulation'} · {n.explanation.length} blocs d'explication · quiz</small>
                   </div>
-                  <span className="faint small">Ouvrir →</span>
+                  <span className="faint small">{done ? 'Revoir' : 'Ouvrir'} →</span>
                 </div>
               )
             })}

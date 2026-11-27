@@ -156,6 +156,7 @@ export interface ObjectiveProgress {
   quizAttempts: number
   pbqDone: string[]
   scenariosDone: string[]
+  notionsDone?: string[]
 }
 
 export type ActivityKind = 'lesson' | 'quiz' | 'pbq' | 'scenario' | 'card'

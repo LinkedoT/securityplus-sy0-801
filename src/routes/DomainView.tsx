@@ -1,6 +1,7 @@
 import { domainById, objectiveById, objectives } from '../lib/content'
 import { domainPercent, objectivePercent, useProgress } from '../lib/progress'
-import { isUnlocked, nextActivities, nextLessonFor, unlockHint } from '../lib/learning'
+import { isUnlocked, nextActivities, unlockHint } from '../lib/learning'
+import { nextNotion, notionCounts } from '../lib/notions'
 import { navigate } from '../lib/router'
 import { CoverageBadge, ProgressBar, Ring } from '../components/ui'
 
@@ -19,7 +20,7 @@ export default function DomainView({ id }: { id: number }) {
   const pct = domainPercent(domain.id, progress)
   const suggestions = nextActivities(progress, 12).filter((s) => s.objectiveId && objs.some((o) => o.id === s.objectiveId)).slice(0, 3)
   const current = objs.find((o) => isUnlocked(o, progress) && objectivePercent(o, progress) < 100) ?? objs[0]
-  const currentLesson = nextLessonFor(current, progress)
+  const currentNotion = nextNotion(current.id, progress)
 
   return (
     <div className="content-inner">
@@ -36,8 +37,8 @@ export default function DomainView({ id }: { id: number }) {
       </div>
 
       <div className="domain-hero-actions">
-        {currentLesson && (
-          <button className="btn btn-primary" onClick={() => navigate(`objective/${current.id}/lesson/${currentLesson.id}`)}>
+        {currentNotion && (
+          <button className="btn btn-primary" onClick={() => navigate(`objective/${current.id}/notion/${currentNotion.id}`)}>
             Continuer · {current.id} →
           </button>
         )}
@@ -115,7 +116,7 @@ export default function DomainView({ id }: { id: number }) {
                   <div className="faint small" style={{ marginTop: 3 }}>{o.title}</div>
                   <div className="faint small" style={{ marginTop: 7 }}>
                     {o.itemCount} sous-thèmes · {o.groups.length} groupes
-                    {o.status === 'complete' ? ` · ${o.lessonIds?.length} leçons · ${o.pbqIds?.length ?? 0} exercices` : ` · ${o.plannedLessons} leçons prévues`}
+                    {o.status === 'complete' ? ` · ${notionCounts(o.id, progress).total} notions · ${o.pbqIds?.length ?? 0} exercices` : ` · ${o.plannedLessons} leçons prévues`}
                   </div>
                 </div>
                 <div style={{ width: 120, flex: 'none' }}>

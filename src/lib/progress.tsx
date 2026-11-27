@@ -35,8 +35,10 @@ function ensureObjective(p: Progress, id: string) {
       quizAttempts: 0,
       pbqDone: [],
       scenariosDone: [],
+      notionsDone: [],
     }
   }
+  if (!p.objectives[id].notionsDone) p.objectives[id].notionsDone = []
   return p.objectives[id]
 }
 
@@ -51,6 +53,8 @@ interface ProgressApi {
   recordQuiz: (objectiveId: string, score: number, minutes?: number) => void
   completePbq: (objectiveId: string, pbqId: string, minutes?: number) => void
   completeScenario: (objectiveId: string, scenarioId: string, minutes?: number) => void
+  completeNotion: (objectiveId: string, notionId: string) => void
+  resetNotions: (objectiveId: string) => void
   gradeCard: (cardId: string, grade: 'again' | 'hard' | 'good') => void
   setLastLocation: (loc: string) => void
   setDailyGoal: (n: number) => void
@@ -192,6 +196,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             addMinutes(p, minutes)
             logActivity(p, 'scenario', objectiveId, scenarioId, undefined, minutes)
           }
+        }),
+      completeNotion: (objectiveId, notionId) =>
+        mutate((p) => {
+          const o = ensureObjective(p, objectiveId)
+          if (!o.notionsDone!.includes(notionId)) o.notionsDone!.push(notionId)
+        }),
+      resetNotions: (objectiveId) =>
+        mutate((p) => {
+          const o = ensureObjective(p, objectiveId)
+          o.notionsDone = []
         }),
       gradeCard: (cardId, grade) =>
         mutate((p) => {

@@ -39,19 +39,21 @@ Application de bureau **100 % hors ligne** couvrant l'intégralité des **27 obj
 
 Chaque notion est rattachée à une **référence réelle** (livre, chapitre, page) ou, lorsqu'aucun des quatre livres ne la contient, au **référentiel officiel** avec un badge explicite « Hors livres ». Aucune attribution mensongère.
 
-## Gamification façon Duolingo
+## Apprentissage visuel — schéma → explication → quiz
 
-- **XP réels** : leçon +20, quiz jusqu'à +40 (selon le score), exercice +25, scénario +30, carte +3 (plafond 40 XP/jour). Tout est calculé depuis l'historique de progression — aucun score fictif.
-- **Niveaux** : 100 XP par niveau, titre évolutif (Novice → Maître), barre d'XP animée dans la barre supérieure et sur le tableau de bord.
-- **Série et objectif du jour** : jours consécutifs, objectif quotidien en minutes, compteur animé.
-- **8 badges** débloqués automatiquement (premier pas, 10 leçons, quiz parfait, 100 cartes, série de 7 jours, 500 XP, tous domaines, niveau 5).
-- **Célébrations** : superposition animée avec confettis et « +20 XP » lors d'une leçon, d'un quiz, d'un exercice ou d'un scénario ; écran de montée de niveau et sons doux activables/désactivables.
-- **Interface épurée** : tableau de bord en parcours à cinq domaines, mascotte animée, grandes typographies, peu de bordures, cibles tactiles larges.
+Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :
+
+1. **Visuel** : schéma interactif ou simulation, agrandissable.
+2. **Explication** : texte court, mots-clés mis en évidence, exemples concrets et références sources.
+3. **Quiz** : QCM avec correction immédiate et explication, rejouable autant de fois que nécessaire.
+
+La notion est marquée comme étudiée quand vous passez à la suivante ; vous pouvez la revoir à tout moment. Le tableau de bord liste les notions étudiées et celles restant à apprendre, avec reprise exacte là où vous vous êtes arrêté.
 
 ## Expérience d'apprentissage interactive
 
-- **Tableau de bord = centre de formation** : progression globale pondérée, cinq domaines cliquables, taux de maîtrise par domaine, objectifs maîtrisés, reprise de la dernière activité, recommandations calculées depuis la progression réelle, résultats récents, temps d'apprentissage, série de révision et activité des 7 derniers jours.
-- **Lecteur de leçon par étapes** : chaque leçon est découpée en étapes avec navigation, explications progressives, et bascule vers une lecture continue. Les schémas, simulations et vérifications sont des étapes à part entière.
+- **Tableau de bord épuré** : progression pédagogique globale, cinq domaines officiels cliquables, notions étudiées / restantes, reprise de cours.
+- **Lecteur de notion** : trois onglets Visuel / Explication / Quiz, navigation intuitive, compatibles souris et tactile.
+- **Lecteur de leçon par étapes** : chaque leçon reste consultable en lecture continue avec ses schémas, simulations et vérifications.
 - **Simulations animées** : échange TLS, symétrique vs asymétrique, attaque réseau, couches OSI, composants Zero Trust, RTO/RPO, cycle de réponse à incident, cycle IAM. Chaque simulation se joue étape par étape et se termine par une question de compréhension avec explication immédiate.
 - **Feedback pédagogique** : toute réponse incorrecte est expliquée ; les notions mal maîtrisées (quiz < 70 % ou cartes avec ≥ 3 échecs) remontent automatiquement dans « À faire ensuite ».
 - **Déblocage progressif** : le premier objectif de chaque domaine est ouvert ; les suivants s'ouvrent à 35 % de progression sur l'objectif précédent, avec possibilité d'ouverture manuelle.
@@ -83,7 +85,9 @@ src/content/simulations.json       # 8 simulations animées
 tools/insert_diagrams.py           # Insertion et validation des schémas dans les leçons
 src/engines/                       # Moteurs de rendu leçons, schémas, simulations, lecteur par étapes
 src/routes/                        # Écrans (dashboard, objectif, leçon, quiz, lab, scénario…)
-src/lib/learning.ts                # Insights pédagogiques (recommandations, faiblesses, déblocage)
+src/lib/notions.ts                 # Découpage des leçons en notions (visuel → explication → quiz)
+src/routes/VisualLesson.tsx        # Leçon visuelle autonome
+src/lib/learning.ts                # Insights pédagogiques (recommandations, déblocage)
 src/lib/platform.ts                # Détection Capacitor + stockage natif (Preferences)
 capacitor.config.ts                # Configuration Android (appId, webDir)
 android/                           # Projet natif Android généré par Capacitor
