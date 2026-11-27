@@ -200,13 +200,13 @@ export function BlockView({ block }: { block: Block }) {
         <pre
           className="mono"
           style={{
-            background: '#f4f1ea',
+            background: 'var(--elev)',
             border: '1px solid var(--border)',
             borderRadius: 10,
             padding: '13px 15px',
             fontSize: 12.5,
             overflowX: 'auto',
-            color: '#4338ca',
+            color: 'var(--accent)',
             margin: '16px 0',
           }}
         >

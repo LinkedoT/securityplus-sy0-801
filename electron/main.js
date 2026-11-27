@@ -51,7 +51,7 @@ function createWindow() {
     minWidth: 1080,
     minHeight: 720,
     show: false,
-    backgroundColor: '#0a1120',
+    backgroundColor: '#000000',
     icon: fs.existsSync(path.join(__dirname, '..', 'build', 'icon.ico'))
       ? path.join(__dirname, '..', 'build', 'icon.ico')
       : undefined,

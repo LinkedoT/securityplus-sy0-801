@@ -49,7 +49,7 @@ export function Ring({
   value,
   size = 54,
   stroke = 4,
-  color = '#22d3ee',
+  color = 'var(--accent)',
 }: {
   value: number
   size?: number

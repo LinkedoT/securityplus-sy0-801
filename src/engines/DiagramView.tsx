@@ -3,18 +3,18 @@ import type { Diagram } from '../lib/types'
 import { Rich } from '../components/ui'
 
 const KIND_FILL: Record<string, string> = {
-  artifact: '#142a49',
-  actor: '#252045',
-  step: '#10312a',
-  risk: '#35202d',
-  neutral: '#1b293d',
+  artifact: 'var(--node-artifact)',
+  actor: 'var(--node-actor)',
+  step: 'var(--node-step)',
+  risk: 'var(--node-risk)',
+  neutral: 'var(--node-neutral)',
 }
 const KIND_STROKE: Record<string, string> = {
-  artifact: '#38bdf8',
-  actor: '#a78bfa',
-  step: '#2dd4bf',
-  risk: '#fb7185',
-  neutral: '#7c93b3',
+  artifact: 'var(--stroke-artifact)',
+  actor: 'var(--stroke-actor)',
+  step: 'var(--stroke-step)',
+  risk: 'var(--stroke-risk)',
+  neutral: 'var(--stroke-neutral)',
 }
 
 export default function DiagramView({ diagram }: { diagram: Diagram }) {
@@ -70,7 +70,7 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
                             textAlign: 'left',
                             background: selected === `${r.label}|${i}` ? '#153955' : '#111c2f',
                             border: `1px solid ${selected === `${r.label}|${i}` ? '#22d3ee' : '#243854'}`,
-                            color: '#cbd9ea',
+                            color: 'var(--text-soft)',
                             borderRadius: 7,
                             padding: '8px 9px',
                             fontSize: 11.8,
@@ -197,7 +197,7 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
           <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={diagram.title}>
             <defs>
               <marker id="dg-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 z" fill="#94a3b8" />
+                <path d="M0,0 L8,4 L0,8 z" fill="var(--stroke-neutral)" />
               </marker>
             </defs>
             {edges.map((e, i) => {
@@ -224,7 +224,7 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
                 <g key={i}>
                   <line
                     x1={x1} y1={y1} x2={x2} y2={y2}
-                    stroke="#94a3b8" strokeWidth={1.4}
+                    stroke="var(--stroke-neutral)" strokeWidth={1.4}
                     markerEnd="url(#dg-arrow)"
                   />
                   {e.label && (
@@ -270,10 +270,10 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
                     </text>
                   )}
                   {mode === 'order' && orderIdx >= 0 && (
-                    <circle cx={n.x + w - 11} cy={n.y + 11} r={9} fill="#059669" />
+                    <circle cx={n.x + w - 11} cy={n.y + 11} r={9} fill="var(--ok)" />
                   )}
                   {mode === 'order' && orderIdx >= 0 && (
-                    <text x={n.x + w - 11} y={n.y + 15} textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="700">
+                    <text x={n.x + w - 11} y={n.y + 15} textAnchor="middle" fill="var(--text-strong)" fontSize="10" fontWeight="700">
                       {orderIdx + 1}
                     </text>
                   )}
