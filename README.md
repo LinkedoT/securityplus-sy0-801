@@ -2,6 +2,11 @@
 
 Application de bureau **100 % hors ligne** couvrant l'intégralité des **27 objectifs officiels** de la certification CompTIA Security+ SY0-801 V8 (document v2.0, ©2025).
 
+## Versions disponibles
+
+- **Windows** : exécutable portable `release/SecurityPlus-SY0-801-Portable-0.1.0.exe`.
+- **Android** : projet Capacitor dans `android/` et APK debug `android/app/build/outputs/apk/debug/app-debug.apk` (4,5 Mo, API 24+,arme APK universel). L'interface React est **la même base de code** — aucune application séparée.
+
 ## Lancer l'application
 
 - **Exécutable portable** : `release/SecurityPlus-SY0-801-Portable-0.1.0.exe` (~106 Mo, aucun installateur, droits utilisateur suffisants).
@@ -9,6 +14,15 @@ Application de bureau **100 % hors ligne** couvrant l'intégralité des **27 obj
 - **Depuis les sources** : `npm install` → `npm run build` → `npm start`
 - **Mode développement** : `npm run dev` puis `SP801_DEV=1 npm start`
 - **Reconstruire l'exe** : `npm run dist`
+- **Android** :
+  ```powershell
+  npm run android:sync      # build web + copie des assets dans android/
+  cd android; .\gradlew.bat assembleDebug
+  ```
+  APK généré dans `android/app/build/outputs/apk/debug/app-debug.apk`.
+  Prérequis : JDK 17+ et SDK Android avec plateforme API 36 (le projet utilise `compileSdk 36`, `targetSdk 35`, `minSdk 24`).`local.properties` (non versionné) doit contenir `sdk.dir`.
+  Installation : `adb install android/app/build/outputs/apk/debug/app-debug.apk`.
+  Ouvrir le projet natif dans Android Studio : `npm run android:open`.
 
 ## Contenu livré
 
@@ -70,6 +84,9 @@ tools/insert_diagrams.py           # Insertion et validation des schémas dans l
 src/engines/                       # Moteurs de rendu leçons, schémas, simulations, lecteur par étapes
 src/routes/                        # Écrans (dashboard, objectif, leçon, quiz, lab, scénario…)
 src/lib/learning.ts                # Insights pédagogiques (recommandations, faiblesses, déblocage)
+src/lib/platform.ts                # Détection Capacitor + stockage natif (Preferences)
+capacitor.config.ts                # Configuration Android (appId, webDir)
+android/                           # Projet natif Android généré par Capacitor
 src/lib/                           # Chargement du contenu, progression, recherche, routeur
 electron/                          # Processus principal Electron (fenêtre, menu, sauvegarde)
 build/icon.ico                     # Icône Windows

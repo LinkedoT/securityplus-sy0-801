@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { decks, domains, objectiveById, objectives } from './content'
+import { isNative, nativeGet, nativeSet } from './platform'
 import type { Activity, Objective, Progress } from './types'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -77,7 +78,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       }
       if (!data) {
         try {
-          const raw = localStorage.getItem('sp801.progress')
+          const raw = isNative
+            ? await nativeGet('sp801.progress')
+            : localStorage.getItem('sp801.progress')
           if (raw) data = JSON.parse(raw)
         } catch {
           data = null
@@ -109,8 +112,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       if (api?.saveProgress) {
         api.saveProgress(progress)
       }
+      const payload = JSON.stringify(progress)
       try {
-        localStorage.setItem('sp801.progress', JSON.stringify(progress))
+        if (isNative) void nativeSet('sp801.progress', payload)
+        else localStorage.setItem('sp801.progress', payload)
       } catch {
         /* quota */
       }

@@ -17,6 +17,15 @@ npm-debug.log*
 Thumbs.db
 desktop.ini
 
+# Android (généré par Capacitor / Gradle)
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/captures/
+*.apk
+
 # Éditeurs
 .vscode/
 .idea/

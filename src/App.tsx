@@ -8,6 +8,8 @@ import { exportProgressFile, importProgressFile } from './lib/io'
 import { StatusDots } from './components/ui'
 import { computeStats, levelTitle, formatXp } from './lib/gamification'
 import { isMuted, setMuted } from './lib/sound'
+import { isNative } from './lib/platform'
+import { App as CapacitorApp } from '@capacitor/app'
 import Dashboard from './routes/Dashboard'
 import DomainView from './routes/DomainView'
 import ObjectiveView from './routes/ObjectiveView'
@@ -339,7 +341,7 @@ function Topbar({ segs, onSearch }: { segs: string[]; onSearch: () => void }) {
         <button className="search-btn" onClick={onSearch}>
           <span>⌕</span>
           <span>Rechercher…</span>
-          <kbd style={{ marginLeft: 'auto' }}>Ctrl K</kbd>
+          {isNative ? <span style={{ marginLeft: 'auto', fontSize: 11 }}>⌕</span> : <kbd style={{ marginLeft: 'auto' }}>Ctrl K</kbd>}
         </button>
       </div>
     </header>
@@ -409,6 +411,15 @@ function Shell() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  useEffect(() => {
+    if (!isNative) return
+    const handle = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (canGoBack) window.history.back()
+      else navigate('')
+    })
+    return () => { void handle.then((h) => h.remove()) }
   }, [])
 
   useEffect(() => {
