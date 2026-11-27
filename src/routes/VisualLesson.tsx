@@ -3,6 +3,7 @@ import { BlockView } from '../engines/LessonRenderer'
 import { notionById, notionsFor, isNotionDone, type Notion } from '../lib/notions'
 import { moduleOf } from '../lib/modules'
 import { relatedNotions } from '../lib/links'
+import { toast } from '../lib/toast'
 import { objectiveById, domainById } from '../lib/content'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
@@ -120,6 +121,30 @@ export default function VisualLesson({
     }
   }
 
+  const copyLink = async () => {
+    const url = window.location.href
+    const fallback = () => {
+      const ta = document.createElement('textarea')
+      ta.value = url
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.focus()
+      ta.select()
+      const ok = document.execCommand('copy')
+      ta.remove()
+      return ok
+    }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url)
+      else if (!fallback()) throw new Error('copy failed')
+      toast('Lien de la notion copié.')
+    } catch {
+      try { if (fallback()) toast('Lien de la notion copié.') }
+      catch { toast('Copie indisponible — utilisez la barre d’adresse.') }
+    }
+  }
+
   const onTouchStart = (e: TouchEvent) => {
     touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
   }
@@ -136,10 +161,21 @@ export default function VisualLesson({
   return (
     <div className="content-inner visual-lesson" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="visual-head">
-        <div className="visual-head-top">
-          <div className="eyebrow" style={{ color: domain?.color }}>
-            Domaine {o.domain} · Objectif {o.id} · Notion {idx + 1}/{all.length}
-          </div>
+        <div className="position-map">
+          <button onClick={() => navigate(`domain/${o.domain}`)} style={{ color: domain?.color }}>
+            D{o.domain} · {domain?.short ?? domain?.fr}
+          </button>
+          <span>›</span>
+          <button onClick={() => navigate(`objective/${o.id}`)}>{o.id}</button>
+          <span>›</span>
+          <button onClick={() => navigate(`objective/${o.id}/recap/${currentModule?.id ?? ''}`)}>
+            M{currentModule?.index ?? 1} · {currentModule?.title}
+          </button>
+          <span>›</span>
+          <strong>N{idx + 1}/{all.length}</strong>
+        </div>
+        <div className="visual-head-actions">
+          <button className="focus-btn" onClick={copyLink} title="Copier le lien de cette notion">⧉ Copier le lien</button>
           <button className="focus-btn" onClick={onToggleFocus} title="Mode focus">
             {focusMode ? '✕ Quitter' : '◎ Mode focus'}
           </button>

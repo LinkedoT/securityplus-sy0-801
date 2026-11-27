@@ -24,6 +24,7 @@ import BottomTabs from './components/BottomTabs'
 import ProgramMap from './engines/ProgramMap'
 import NotionsDeck from './routes/NotionsDeck'
 import ModuleRecap from './components/ModuleRecap'
+import TimelineView from './routes/TimelineView'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -167,6 +168,13 @@ function Sidebar({
         >
           <span className="nav-ico">▦</span><span className="nav-text">Toutes les notions</span>
         </button>
+        <button
+          className={`nav-item ${segs[0] === 'timeline' ? 'active' : ''}`}
+          onClick={() => go('timeline')}
+          title="Parcours vertical"
+        >
+          <span className="nav-ico">╫</span><span className="nav-text">Parcours vertical</span>
+        </button>
 
         <div className="nav-label">Réviser</div>
         <button
@@ -261,6 +269,9 @@ function Breadcrumbs({ segs }: { segs: string[] }) {
   } else if (segs[0] === 'notions') {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Toutes les notions' })
+  } else if (segs[0] === 'timeline') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Parcours vertical' })
   }
   const hidden = compact && items.length > 2
   const shown = hidden ? items.slice(-2) : items
@@ -429,6 +440,8 @@ function Router({ segs, focusMode, onToggleFocus }: { segs: string[]; focusMode:
       return <ProgramMap />
     case 'notions':
       return <NotionsDeck />
+    case 'timeline':
+      return <TimelineView />
     case 'domain':
       return <DomainView id={Number(segs[1])} />
     case 'objective':

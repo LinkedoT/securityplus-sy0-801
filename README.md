@@ -47,6 +47,9 @@ Chaque notion est rattachée à une **référence réelle** (livre, chapitre, pa
 - **Deck de notions** : 100 cartes filtrables par statut (à apprendre / à revoir / maîtrisées), par type (schéma / simulation) et triables, avec mini-aperçu.
 - **Récapitulatif de module** : points clés et liste des notions, accessible depuis la fiche objectif et automatiquement à la fin d'un module.
 - **Liens transversaux « Voir aussi »** : chaque notion propose 3 notions reliées par mots-clés, pour créer des connexions entre concepts.
+- **Parcours vertical** : vue alternative à la carte mentale, en cinq jalons dépliables avec objectifs et progression.
+- **Minimap de position** dans chaque notion : `D1 › 1.1 › M2 › N3`, chaque niveau cliquable.
+- **Lien partageable** : bouton « Copier le lien » sur chaque notion (avec fallback presse-papiers).
 
 ## Apprentissage visuel — schéma → explication → quiz
 

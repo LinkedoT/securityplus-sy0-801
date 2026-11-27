@@ -56,6 +56,7 @@ export default function Dashboard() {
           <div className="learn-hero-links">
             <button onClick={() => navigate('map')}>◈ Carte du programme</button>
             <button onClick={() => navigate('notions')}>▦ Toutes les notions</button>
+            <button onClick={() => navigate('timeline')}>╫ Parcours vertical</button>
           </div>
         </div>
       </section>
