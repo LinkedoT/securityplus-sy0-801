@@ -9,7 +9,7 @@ import {
 import { objectivePercent, useProgress } from '../lib/progress'
 import { isNotionDone } from '../lib/notions'
 import { modulesFor } from '../lib/modules'
-import { isUnlocked, unlockHint } from '../lib/learning'
+import { isUnlocked, unlockHint, phaseOf } from '../lib/learning'
 import { navigate } from '../lib/router'
 import { CoverageBadge, ProgressBar } from '../components/ui'
 import SegmentedProgress from '../components/SegmentedProgress'
@@ -40,10 +40,10 @@ export default function ObjectiveView({ objectiveId }: { objectiveId: string }) 
   return (
     <div className="content-inner">
       <div className="eyebrow" style={{ color: domain.color }}>
-        <span style={{ cursor: 'pointer' }} onClick={() => navigate(`domain/${domain.id}`)}>
-          Domaine {domain.id} — {domain.name}
+        <span style={{ cursor: 'pointer' }} onClick={() => navigate('domains')}>
+          Étape {phaseOf(domain.id).id}/3 · {phaseOf(domain.id).name}
         </span>
-        <span className="faint"> · Objectif {o.id}</span>
+        <span className="faint"> · Domaine {domain.id} · Objectif {o.id}</span>
       </div>
 
       <div className="spread" style={{ alignItems: 'flex-start', gap: 24, marginTop: 8 }}>

@@ -28,6 +28,9 @@ export function emptyProgress(): Progress {
     recent: [],
     errors: [],
     examResults: [],
+    onboarded: false,
+    tutorialDone: false,
+    mode: 'guided',
   }
 }
 
@@ -52,6 +55,7 @@ function clone(p: Progress): Progress {
 
 interface ProgressApi {
   progress: Progress
+  mode: 'guided' | 'explorer'
   ready: boolean
   completeLesson: (objectiveId: string, lessonId: string, minutes?: number) => void
   recordQuiz: (objectiveId: string, score: number, minutes?: number) => void
@@ -64,6 +68,9 @@ interface ProgressApi {
   addError: (e: Omit<import('./types').ErrorEntry, 'date'>) => void
   clearErrors: () => void
   recordExam: (r: import('./types').ExamResult) => void
+  setOnboarded: (data: { examDate: string; pace: 'gentle' | 'regular' | 'intense' }) => void
+  setTutorialDone: () => void
+  setMode: (mode: 'guided' | 'explorer') => void
   gradeCard: (cardId: string, grade: 'again' | 'hard' | 'good') => void
   setLastLocation: (loc: string) => void
   setDailyGoal: (n: number) => void
@@ -110,6 +117,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       merged.recent = Array.isArray(base.recent) ? base.recent : []
       merged.errors = Array.isArray(base.errors) ? base.errors : []
       merged.examResults = Array.isArray(base.examResults) ? base.examResults : []
+      merged.onboarded = Boolean(base.onboarded)
+      merged.tutorialDone = Boolean(base.tutorialDone)
+      merged.mode = base.mode === 'explorer' ? 'explorer' : 'guided'
       if (!merged.days.includes(today())) merged.days.push(today())
       setProgress(merged)
       loaded.current = true
@@ -174,6 +184,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const api: ProgressApi = useMemo(
     () => ({
       progress,
+      mode: progress.mode,
       ready,
       completeLesson: (objectiveId, lessonId, minutes = 12) =>
         mutate((p) => {
@@ -232,6 +243,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         }),
       clearErrors: () => mutate((p) => { p.errors = [] }),
       recordExam: (r) => mutate((p) => { p.examResults = [r, ...p.examResults].slice(0, 20) }),
+      setOnboarded: ({ examDate, pace }) => mutate((p) => {
+        p.onboarded = true
+        p.settings.examDate = examDate
+        p.settings.pace = pace
+      }),
+      setTutorialDone: () => mutate((p) => { p.tutorialDone = true }),
+      setMode: (mode) => mutate((p) => { p.mode = mode }),
       resetNotions: (objectiveId) =>
         mutate((p) => {
           const o = ensureObjective(p, objectiveId)
@@ -285,6 +303,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         merged.recent = Array.isArray(data.recent) ? data.recent : []
         merged.errors = Array.isArray(data.errors) ? data.errors : []
         merged.examResults = Array.isArray(data.examResults) ? data.examResults : []
+        merged.onboarded = Boolean(data.onboarded)
+        merged.tutorialDone = Boolean(data.tutorialDone)
+        merged.mode = data.mode === 'explorer' ? 'explorer' : 'guided'
         setProgress(merged)
       },
     }),

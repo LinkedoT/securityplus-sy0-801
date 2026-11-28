@@ -31,6 +31,9 @@ import ErrorsView from './routes/ErrorsView'
 import { objectives as allObjectives } from './lib/content'
 import { notionsFor, isNotionDone } from './lib/notions'
 import { readFontIndex, writeFontIndex, fontLabel } from './lib/font'
+import TodayView from './routes/TodayView'
+import Onboarding from './components/Onboarding'
+import { PHASES } from './lib/learning'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -61,6 +64,8 @@ function Sidebar({
   onToggle,
   fontIdx,
   onFont,
+  mode,
+  onMode,
 }: {
   segs: string[]
   collapsed: boolean
@@ -69,6 +74,8 @@ function Sidebar({
   onToggle: () => void
   fontIdx: number
   onFont: (index: number) => void
+  mode: 'guided' | 'explorer'
+  onMode: (mode: 'guided' | 'explorer') => void
 }) {
   const { progress } = useProgress()
   const currentObj = segs[0] === 'objective' ? segs[1] : null
@@ -110,11 +117,23 @@ function Sidebar({
         <button
           className={`nav-item ${segs.length === 0 ? 'active' : ''}`}
           onClick={() => go('')}
-          title="Tableau de bord"
+          title={mode === 'guided' ? 'Mon parcours du jour' : 'Tableau de bord'}
         >
-          <span className="nav-ico">◆</span><span className="nav-text">Tableau de bord</span>
+          <span className="nav-ico">◆</span><span className="nav-text">{mode === 'guided' ? "Aujourd'hui" : 'Tableau de bord'}</span>
         </button>
 
+        <div className="nav-label">Mode de navigation</div>
+        <div className="mode-switch">
+          <button className={`mode-btn ${mode === 'guided' ? 'active' : ''}`} onClick={() => onMode('guided')} title="Un chemin simple, une notion à la fois">
+            ◉ Débutant
+          </button>
+          <button className={`mode-btn ${mode === 'explorer' ? 'active' : ''}`} onClick={() => onMode('explorer')} title="Accès libre à toutes les vues">
+            ◇ Explorateur
+          </button>
+        </div>
+        <p className="mode-hint">{mode === 'guided' ? 'Une notion à la fois, guidée par « Continuer ».' : 'Carte, timeline, notions et examen en accès libre.'}</p>
+
+        {mode === 'explorer' && <>
         <div className="nav-label">Programme officiel</div>
 
         {domains.map((d) => {
@@ -193,13 +212,6 @@ function Sidebar({
           <span className="nav-ico">★</span><span className="nav-text">Favoris et historique</span>
         </button>
 
-        <div className="nav-label">Accessibilité</div>
-        <div className="font-control">
-          <button className="font-btn" onClick={() => onFont(fontIdx - 1)} disabled={fontIdx === 0} title="Réduire le texte">A−</button>
-          <span className="font-label">{fontLabel(fontIdx)}</span>
-          <button className="font-btn" onClick={() => onFont(fontIdx + 1)} disabled={fontIdx === 3} title="Agrandir le texte">A+</button>
-        </div>
-
         <div className="nav-label">S'examiner</div>
         <button
           className={`nav-item ${segs[0] === 'exam' ? 'active' : ''}`}
@@ -243,6 +255,20 @@ function Sidebar({
         >
           <span className="nav-ico">◔</span><span className="nav-text">Ma progression</span>
         </button>
+        </>}
+
+        {mode === 'guided' && (
+          <button className="explore-all" onClick={() => onMode('explorer')} title="Ouvrir toutes les vues">
+            ◇ Explorer tout le programme <span>→</span>
+          </button>
+        )}
+
+        <div className="nav-label">Accessibilité</div>
+        <div className="font-control">
+          <button className="font-btn" onClick={() => onFont(fontIdx - 1)} disabled={fontIdx === 0} title="Réduire le texte">A−</button>
+          <span className="font-label">{fontLabel(fontIdx)}</span>
+          <button className="font-btn" onClick={() => onFont(fontIdx + 1)} disabled={fontIdx === 3} title="Agrandir le texte">A+</button>
+        </div>
       </div>
 
       <div className="sidebar-foot">
@@ -276,10 +302,10 @@ function useCompactNav() {
   return compact
 }
 
-function Breadcrumbs({ segs }: { segs: string[] }) {
+function Breadcrumbs({ segs, guided }: { segs: string[]; guided: boolean }) {
   const compact = useCompactNav()
   const items: { label: string; path?: string }[] = []
-  if (segs.length === 0) items.push({ label: 'Tableau de bord' })
+  if (segs.length === 0) items.push({ label: guided ? "Aujourd'hui" : 'Tableau de bord' })
   else if (segs[0] === 'domain') {
     const d = domains.find((x) => String(x.id) === segs[1])
     items.push({ label: 'Tableau de bord', path: '' })
@@ -456,7 +482,7 @@ function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme, fontIdx, onFont 
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </button>
-      <Breadcrumbs segs={segs} />
+      <Breadcrumbs segs={segs} guided={progress.mode === 'guided'} />
       <div className="topbar-right">
         {nextNotion && (
           <button
@@ -498,8 +524,16 @@ function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme, fontIdx, onFont 
   )
 }
 
-function Router({ segs, focusMode, onToggleFocus }: { segs: string[]; focusMode: boolean; onToggleFocus: () => void }) {
-  if (segs.length === 0) return <Dashboard />
+function Router({ segs, focusMode, onToggleFocus, mode, onExplore }: {
+  segs: string[]
+  focusMode: boolean
+  onToggleFocus: () => void
+  mode: 'guided' | 'explorer'
+  onExplore: () => void
+}) {
+  if (segs.length === 0) return mode === 'guided'
+    ? <TodayView onExplore={onExplore} />
+    : <Dashboard />
   switch (segs[0]) {
     case 'domains':
       return <DomainsView />
@@ -550,7 +584,7 @@ function Shell() {
     try { return (localStorage.getItem('sp801-theme') as 'light' | 'dark') || 'dark' } catch { return 'dark' }
   })
   const [fontIdx, setFontIdx] = useState(readFontIndex)
-  const { setLastLocation, progress, importData } = useProgress()
+  const { setLastLocation, progress, importData, mode, setMode } = useProgress()
   const progressRef = useRef(progress)
   progressRef.current = progress
 
@@ -645,6 +679,8 @@ function Shell() {
         onToggle={() => setCollapsed((v) => !v)}
         fontIdx={fontIdx}
         onFont={setFontIdx}
+        mode={mode}
+        onMode={(m) => { setMode(m); if (m === 'explorer' && segs.length === 0) navigate('') }}
       />
       {mobileOpen && <button className="nav-backdrop" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} />}
       <div className="main">
@@ -659,7 +695,13 @@ function Shell() {
         />
         <div className="content">
           <div className="fade-in" key={segs.join('/')}>
-            <Router segs={segs} focusMode={focusMode} onToggleFocus={() => setFocusMode((v) => !v)} />
+            <Router
+              segs={segs}
+              focusMode={focusMode}
+              onToggleFocus={() => setFocusMode((v) => !v)}
+              mode={mode}
+              onExplore={() => setMode('explorer')}
+            />
           </div>
         </div>
       </div>
@@ -670,6 +712,7 @@ function Shell() {
         </button>
       )}
       {search && <SearchOverlay onClose={() => setSearch(false)} onFocus={() => setFocusMode(true)} onToggleTheme={toggleTheme} />}
+      {!progress.onboarded && <Onboarding onDone={() => navigate('')} />}
       {msg && <div className="toast">{msg}</div>}
     </div>
   )

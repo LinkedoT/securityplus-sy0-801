@@ -11,6 +11,12 @@ import type { QuizQuestion } from '../lib/types'
 
 type Step = 0 | 1 | 2
 
+const TIPS = [
+  'Touchez le schéma pour explorer ses zones et révéler les étiquettes.',
+  'Les mots-clés officiels sont surlignés : touchez-en un pour voir sa définition.',
+  'Répondez au quiz autant de fois que nécessaire — aucune pénalité.',
+]
+
 function MiniQuiz({ question, onPass }: { question: QuizQuestion; onPass: () => void }) {
   const [picked, setPicked] = useState<number | null>(null)
   const [tries, setTries] = useState(0)
@@ -63,8 +69,9 @@ export default function VisualLesson({
   focusMode: boolean
   onToggleFocus: () => void
 }) {
-  const { progress, completeNotion, setLastLocation, toggleFavorite, pushRecent } = useProgress()
+  const { progress, completeNotion, setLastLocation, toggleFavorite, pushRecent, setTutorialDone } = useProgress()
   const [step, setStep] = useState<Step>(0)
+  const [tip, setTip] = useState(0)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const notion = useMemo(
     () => (notionId ? notionById(notionId) : notionsFor(objectiveId)[0]),
@@ -207,6 +214,19 @@ export default function VisualLesson({
       </div>
 
       <div className="visual-card fade-in" key={`${notion.id}-${step}`}>
+        {!progress.tutorialDone && tip === step && tip < TIPS.length && (
+          <div className="tutorial-tip">
+            <span className="tutorial-badge">ASTUCE {tip + 1}/3</span>
+            <span>{TIPS[tip]}</span>
+            <button
+              className="btn btn-sm btn-primary"
+              onClick={() => { if (tip === TIPS.length - 1) setTutorialDone(); setTip((n) => n + 1) }}
+            >
+              Compris →
+            </button>
+            <button className="tutorial-skip" onClick={() => { setTutorialDone(); setTip(TIPS.length) }}>Passer</button>
+          </div>
+        )}
         {step === 0 && (
           <>
             <div className="visual-step-kicker">Étape 1 · Observer</div>

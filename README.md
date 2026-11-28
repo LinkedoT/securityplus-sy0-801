@@ -70,6 +70,16 @@ Chaque notion est rattachée à une **référence réelle** (livre, chapitre, pa
 - **Analyse des erreurs** : chaque mauvaise réponse (quiz ou examen) crée une fiche avec la question, la réponse attendue et un bouton « Revoir la notion » qui ouvre directement la notion et son schéma. Filtres Quiz / Examen.
 - **Comparateurs interactifs** : cinq comparaisons « A vs B » (symétrique/asymétrique, site chaud/froid, DAC/MAC, scan authentifié/non, boîte blanche/noire) avec révélation progressive, conclusion et question de vérification.
 
+## Parcours simplifié
+
+- **Mode « Débutant » par défaut** : un seul chemin, un gros bouton « Continuer ». La carte, la timeline, le deck et les favoris sont regroupés derrière « Explorer tout le programme ».
+- **Écran « Aujourd'hui »** : une seule notion à faire, une phrase de progression humaine (« Vous avez compris 12 notions sur 100… ») et un objectif de la semaine sur 5 notions.
+- **Orientation en 3 écrans au premier lancement** : fonctionnement, date d'examen et rythme (douce / régulière / intensive), puis plan de la semaine.
+- **Langage d'étapes** : « Étape 1/3 · Fondations », « Étape 2/3 · Construire et protéger », « Étape 3/3 · Piloter ». Les codes D1–D5 et 1.1 restent en sous-titre.
+- **Interrupteur Débutant / Explorateur** dans le menu (rail Windows et tiroir Android).
+- **Tutoriel contextuel** : trois astuces discrètes à la première notion (schéma, mots-clés, quiz), puis plus jamais affichées.
+- **Vue « Les trois étapes »** regroupant les cinq domaines en trois phases lisibles.
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :

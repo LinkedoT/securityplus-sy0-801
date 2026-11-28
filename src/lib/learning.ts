@@ -1,6 +1,45 @@
 import { decks, domains, lessonsFor, objectiveById, objectives, pbqsFor, scenariosFor } from './content'
 import { objectivePercent } from './progress'
+import { notionsFor, isNotionDone } from './notions'
 import type { Objective, Progress } from './types'
+
+export const PHASES = [
+  { id: 1, name: 'Fondations', domains: [1, 2] },
+  { id: 2, name: 'Construire et protéger', domains: [3, 4] },
+  { id: 3, name: 'Piloter', domains: [5] },
+] as const
+
+export function phaseOf(domainId: number) {
+  return PHASES.find((p) => (p.domains as readonly number[]).includes(domainId)) ?? PHASES[0]
+}
+
+export function progressSentence(p: Progress): string {
+  const total = objectives.filter((o) => o.status === 'complete').reduce((n, o) => n + notionsFor(o.id).length, 0)
+  const done = objectives.filter((o) => o.status === 'complete').reduce((n, o) => n + notionsFor(o.id).filter((x) => isNotionDone(x.id, p)).length, 0)
+  const next = objectives.find((o) => o.status === 'complete' && notionsFor(o.id).some((n) => !isNotionDone(n.id, p)))
+  const nextTitle = next ? notionsFor(next.id).find((n) => !isNotionDone(n.id, p))?.title : undefined
+  return `Vous avez compris ${done} notions sur ${total}.${nextTitle ? ` Prochaine étape : ${nextTitle}.` : ' Tout est terminé, bravo !'}`
+}
+
+export function weekPlan(p: Progress): { notionId: string; objectiveId: string; title: string; date: string; done: boolean }[] {
+  const perDay = p.settings.pace === 'intense' ? 3 : p.settings.pace === 'regular' ? 2 : 1
+  const all = objectives
+    .filter((o) => o.status === 'complete')
+    .flatMap((o) => notionsFor(o.id).map((n) => ({ n, o })))
+  const todo = all.filter((x) => !isNotionDone(x.n.id, p))
+  const pool = [...todo, ...all.filter((x) => isNotionDone(x.n.id, p))].slice(0, 5)
+  return pool.map(({ n, o }, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() + Math.floor(i / perDay))
+    return {
+      notionId: n.id,
+      objectiveId: o.id,
+      title: n.title,
+      date: d.toISOString().slice(0, 10),
+      done: isNotionDone(n.id, p),
+    }
+  })
+}
 
 export interface Suggestion {
   kind: 'lesson' | 'quiz' | 'pbq' | 'scenario' | 'flashcards' | 'review'
