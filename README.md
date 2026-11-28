@@ -64,6 +64,12 @@ Chaque notion est rattachée à une **référence réelle** (livre, chapitre, pa
 - **Encadré « Pourquoi c'est à l'examen »** avec la référence `SY0-801 §X.Y` en haut de chaque notion.
 - **Taille de police réglable** : boutons A− / A+ dans la barre supérieure (Windows) et dans le menu hamburger (Android), quatre paliers (Compact 0,9 · Confort 1 · Large 1,15 · Très large 1,3), sauvegardés dans `sp801-font`. Seuls les textes sont mis à l'échelle via `--font-scale`, pas les schémas ni les cibles tactiles.
 
+## Examen blanc et remédiation
+
+- **Simulateur d'examen** : 90 questions tirées de la banque officielle et réparties selon les poids des domaines, 90 minutes avec compte à rebours, grille de navigation et marquage des questions, score sur 900 (seuil 750), rapport par domaine et liste des questions à revoir.
+- **Analyse des erreurs** : chaque mauvaise réponse (quiz ou examen) crée une fiche avec la question, la réponse attendue et un bouton « Revoir la notion » qui ouvre directement la notion et son schéma. Filtres Quiz / Examen.
+- **Comparateurs interactifs** : cinq comparaisons « A vs B » (symétrique/asymétrique, site chaud/froid, DAC/MAC, scan authentifié/non, boîte blanche/noire) avec révélation progressive, conclusion et question de vérification.
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :

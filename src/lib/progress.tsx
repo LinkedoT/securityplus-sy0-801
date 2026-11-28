@@ -26,6 +26,8 @@ export function emptyProgress(): Progress {
     history: [],
     favorites: [],
     recent: [],
+    errors: [],
+    examResults: [],
   }
 }
 
@@ -59,6 +61,9 @@ interface ProgressApi {
   resetNotions: (objectiveId: string) => void
   toggleFavorite: (notionId: string) => void
   pushRecent: (notionId: string) => void
+  addError: (e: Omit<import('./types').ErrorEntry, 'date'>) => void
+  clearErrors: () => void
+  recordExam: (r: import('./types').ExamResult) => void
   gradeCard: (cardId: string, grade: 'again' | 'hard' | 'good') => void
   setLastLocation: (loc: string) => void
   setDailyGoal: (n: number) => void
@@ -103,6 +108,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       merged.history = Array.isArray(base.history) ? base.history : []
       merged.favorites = Array.isArray(base.favorites) ? base.favorites : []
       merged.recent = Array.isArray(base.recent) ? base.recent : []
+      merged.errors = Array.isArray(base.errors) ? base.errors : []
+      merged.examResults = Array.isArray(base.examResults) ? base.examResults : []
       if (!merged.days.includes(today())) merged.days.push(today())
       setProgress(merged)
       loaded.current = true
@@ -218,6 +225,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         mutate((p) => {
           p.recent = [notionId, ...p.recent.filter((x) => x !== notionId)].slice(0, 5)
         }),
+      addError: (e) =>
+        mutate((p) => {
+          const entry = { ...e, date: new Date().toISOString() }
+          if (!p.errors.some((x) => x.id === entry.id)) p.errors = [entry, ...p.errors].slice(0, 200)
+        }),
+      clearErrors: () => mutate((p) => { p.errors = [] }),
+      recordExam: (r) => mutate((p) => { p.examResults = [r, ...p.examResults].slice(0, 20) }),
       resetNotions: (objectiveId) =>
         mutate((p) => {
           const o = ensureObjective(p, objectiveId)
@@ -269,6 +283,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         merged.history = Array.isArray(data.history) ? data.history : []
         merged.favorites = Array.isArray(data.favorites) ? data.favorites : []
         merged.recent = Array.isArray(data.recent) ? data.recent : []
+        merged.errors = Array.isArray(data.errors) ? data.errors : []
+        merged.examResults = Array.isArray(data.examResults) ? data.examResults : []
         setProgress(merged)
       },
     }),

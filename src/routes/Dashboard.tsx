@@ -57,6 +57,8 @@ export default function Dashboard() {
             <button onClick={() => navigate('map')}>◈ Carte du programme</button>
             <button onClick={() => navigate('notions')}>▦ Toutes les notions</button>
             <button onClick={() => navigate('timeline')}>╫ Parcours vertical</button>
+            <button onClick={() => navigate('exam')}>◎ Examen blanc</button>
+            <button onClick={() => navigate('errors')}>! Mes erreurs</button>
           </div>
         </div>
       </section>

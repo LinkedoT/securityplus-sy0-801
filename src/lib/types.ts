@@ -159,6 +159,24 @@ export interface ObjectiveProgress {
   notionsDone?: string[]
 }
 
+export interface ErrorEntry {
+  id: string
+  objectiveId: string
+  lessonId?: string
+  question: string
+  answer?: string
+  date: string
+  source: 'quiz' | 'exam'
+}
+
+export interface ExamResult {
+  date: string
+  score: number
+  correct: number
+  total: number
+  perDomain: Record<number, { correct: number; total: number }>
+}
+
 export type ActivityKind = 'lesson' | 'quiz' | 'pbq' | 'scenario' | 'card'
 
 export interface Activity {
@@ -189,6 +207,18 @@ export interface SimulationItem {
   detail: string
   isTarget?: boolean
 }
+export interface Comparison {
+  id: string
+  objective: string
+  title: string
+  subtitle: string
+  left: { title: string; points: string[] }
+  right: { title: string; points: string[] }
+  conclusion: string
+  check: { q: string; options: string[]; answer: number; explain: string }
+  source?: { book: string; page: string | number; printed?: number }
+}
+
 export interface Simulation {
   id: string
   objective: string
@@ -216,4 +246,6 @@ export interface Progress {
   history: Activity[]
   favorites: string[]
   recent: string[]
+  errors: ErrorEntry[]
+  examResults: ExamResult[]
 }

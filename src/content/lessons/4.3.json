@@ -198,6 +198,10 @@
         "diagramId": "d-4.3-L02-scan-auth"
       },
       {
+        "type": "comparison",
+        "comparisonId": "cmp-scan"
+      },
+      {
         "type": "steps",
         "items": [
           {

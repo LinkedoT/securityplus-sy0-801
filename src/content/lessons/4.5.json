@@ -24,6 +24,10 @@
         "diagramId": "d-4.5-L01-account-lifecycle"
       },
       {
+        "type": "comparison",
+        "comparisonId": "cmp-access"
+      },
+      {
         "type": "simulation",
         "simId": "sim-iam-flow"
       },

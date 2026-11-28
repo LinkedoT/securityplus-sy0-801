@@ -78,7 +78,7 @@ function MatchQuestion({
 }
 
 export default function QuizView({ objectiveId }: { objectiveId: string }) {
-  const { progress, recordQuiz } = useProgress()
+  const { progress, recordQuiz, addError } = useProgress()
   const o = objectiveById.get(objectiveId)
   const quiz = quizzes.find((x) => x.objective === objectiveId)
   const [idx, setIdx] = useState(0)
@@ -257,8 +257,21 @@ export default function QuizView({ objectiveId }: { objectiveId: string }) {
               className="btn btn-primary"
               disabled={!canValidate}
               onClick={() => {
+                const ok = isCorrect(q, ans)
+                if (!ok) {
+                  addError({
+                    id: `quiz-${q.id}`,
+                    objectiveId: o.id,
+                    lessonId: typeof q.ref === 'string' ? q.ref : undefined,
+                    question: q.q,
+                    answer: q.type === 'match'
+                      ? (q.pairs ?? []).map((p) => `${p.left} → ${p.right}`).join(' · ')
+                      : (q.answer ?? []).map((i) => q.options?.[i] ?? '').filter(Boolean).join(' · '),
+                    source: 'quiz',
+                  })
+                }
                 setLocked(true)
-                setResults((r) => [...r, isCorrect(q, ans)])
+                setResults((r) => [...r, ok])
               }}
             >
               Valider

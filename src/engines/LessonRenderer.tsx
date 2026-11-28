@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { diagramById, simulationById } from '../lib/content'
+import { diagramById, simulationById, comparisonById } from '../lib/content'
 import type { Block } from '../lib/types'
 import DiagramView from './DiagramView'
 import SimulationView from './SimulationView'
+import ComparisonView from './ComparisonView'
 import { Rich } from '../components/ui'
 import GlossaryText from '../components/GlossaryText'
 
@@ -182,6 +183,11 @@ export function BlockView({ block }: { block: Block }) {
       const sim = simulationById.get(block.simId)
       if (!sim) return <div className="callout warning">Simulation introuvable : {block.simId}</div>
       return <SimulationView sim={sim} />
+    }
+    case 'comparison': {
+      const c = comparisonById.get(block.comparisonId)
+      if (!c) return <div className="callout warning">Comparateur introuvable : {block.comparisonId}</div>
+      return <ComparisonView comparison={c} />
     }
     case 'source':
       return <SourceBlock block={block} />

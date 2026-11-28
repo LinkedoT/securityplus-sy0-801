@@ -26,6 +26,8 @@ import NotionsDeck from './routes/NotionsDeck'
 import ModuleRecap from './components/ModuleRecap'
 import TimelineView from './routes/TimelineView'
 import FavoritesView from './routes/FavoritesView'
+import ExamView from './routes/ExamView'
+import ErrorsView from './routes/ErrorsView'
 import { objectives as allObjectives } from './lib/content'
 import { notionsFor, isNotionDone } from './lib/notions'
 import { readFontIndex, writeFontIndex, fontLabel } from './lib/font'
@@ -198,6 +200,22 @@ function Sidebar({
           <button className="font-btn" onClick={() => onFont(fontIdx + 1)} disabled={fontIdx === 3} title="Agrandir le texte">A+</button>
         </div>
 
+        <div className="nav-label">S'examiner</div>
+        <button
+          className={`nav-item ${segs[0] === 'exam' ? 'active' : ''}`}
+          onClick={() => go('exam')}
+          title="Examen blanc SY0-801"
+        >
+          <span className="nav-ico">◎</span><span className="nav-text">Examen blanc</span>
+        </button>
+        <button
+          className={`nav-item ${segs[0] === 'errors' ? 'active' : ''}`}
+          onClick={() => go('errors')}
+          title="Mes erreurs à revoir"
+        >
+          <span className="nav-ico">!</span><span className="nav-text">Mes erreurs</span>
+        </button>
+
         <div className="nav-label">Réviser</div>
         <button
           className={`nav-item ${segs[0] === 'flashcards' ? 'active' : ''}`}
@@ -297,6 +315,12 @@ function Breadcrumbs({ segs }: { segs: string[] }) {
   } else if (segs[0] === 'favorites') {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Favoris et historique' })
+  } else if (segs[0] === 'exam') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Examen blanc' })
+  } else if (segs[0] === 'errors') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Mes erreurs' })
   }
   const hidden = compact && items.length > 2
   const shown = hidden ? items.slice(-2) : items
@@ -487,6 +511,10 @@ function Router({ segs, focusMode, onToggleFocus }: { segs: string[]; focusMode:
       return <TimelineView />
     case 'favorites':
       return <FavoritesView />
+    case 'exam':
+      return <ExamView />
+    case 'errors':
+      return <ErrorsView />
     case 'domain':
       return <DomainView id={Number(segs[1])} />
     case 'objective':

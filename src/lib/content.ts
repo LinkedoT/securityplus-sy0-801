@@ -10,6 +10,7 @@ import type {
   Quiz,
   Scenario,
   Simulation,
+  Comparison,
 } from './types'
 
 function loadAll<T>(modules: Record<string, unknown>): T[] {
@@ -31,6 +32,7 @@ const scenarioModules = import.meta.glob('../content/scenarios/*.json', { eager:
 const diagramModules = import.meta.glob('../content/diagrams.json', { eager: true })
 const diagramExtraModules = import.meta.glob('../content/diagrams-extra/*.json', { eager: true })
 const simulationModules = import.meta.glob('../content/simulations.json', { eager: true })
+const comparisonModules = import.meta.glob('../content/comparisons.json', { eager: true })
 
 export const objectives = objectivesData as unknown as Objective[]
 export const domains = domainsData as unknown as Domain[]
@@ -44,6 +46,8 @@ const diagramsRaw = loadAll<{ diagrams: Diagram[] }>({ ...diagramModules, ...dia
 export const diagrams: Diagram[] = diagramsRaw.flatMap((d) => d.diagrams ?? [])
 const simulationsRaw = loadAll<{ simulations: Simulation[] }>(simulationModules)
 export const simulations: Simulation[] = simulationsRaw.flatMap((s) => s.simulations ?? [])
+const comparisonsRaw = loadAll<{ comparisons: Comparison[] }>(comparisonModules)
+export const comparisons: Comparison[] = comparisonsRaw.flatMap((c) => c.comparisons ?? [])
 
 export const objectiveById = new Map(objectives.map((o) => [o.id, o]))
 export const domainById = new Map(domains.map((d) => [d.id, d]))
@@ -54,6 +58,7 @@ export const pbqById = new Map(pbqs.map((p) => [p.id, p]))
 export const scenarioById = new Map(scenarios.map((s) => [s.id, s]))
 export const diagramById = new Map(diagrams.map((d) => [d.id, d]))
 export const simulationById = new Map(simulations.map((s) => [s.id, s]))
+export const comparisonById = new Map(comparisons.map((c) => [c.id, c]))
 
 export function lessonsFor(objectiveId: string): Lesson[] {
   return lessons.filter((l) => l.objective === objectiveId).sort((a, b) => a.order - b.order)

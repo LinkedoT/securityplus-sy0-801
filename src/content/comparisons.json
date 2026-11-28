@@ -1,0 +1,141 @@
+{
+  "comparisons": [
+    {
+      "id": "cmp-crypto",
+      "objective": "1.3",
+      "title": "Chiffrement symétrique ou asymétrique ?",
+      "subtitle": "Deux familles, deux usages complémentaires dans TLS.",
+      "left": {
+        "title": "Symétrique",
+        "points": [
+          "**Une seule clé** partagée chiffre et déchiffre.",
+          "Très rapide, adaptée aux **gros volumes** de données.",
+          "Necessite un **canal sécurisé** pour échanger la clé.",
+          "Fournit surtout la **confidentialité**.",
+          "Exemples : **AES**, 3DES, ChaCha20."
+        ]
+      },
+      "right": {
+        "title": "Asymétrique",
+        "points": [
+          "**Paire de clés** : publique pour chiffrer, privée pour déchiffrer.",
+          "Beaucoup plus lente, réservée aux **petites données**.",
+          "La clé publique peut être diffusée sans risque.",
+          "Fournit aussi **authentification** et **non-répudiation**.",
+          "Exemples : **RSA**, ECC, Diffie-Hellman."
+        ]
+      },
+      "conclusion": "TLS combine les deux : l'asymétrique négocie la clé de session, le symétrique chiffre ensuite le trafic.",
+      "check": { "q": "Pourquoi TLS utilise-t-il le chiffrement symétrique pour les données ?", "options": ["Parce qu'il est plus rapide sur de gros volumes", "Parce qu'il n'a pas besoin de clé", "Parce qu'il Fournit la non-répudiation", "Parce que la clé publique est secrète"], "answer": 0, "explain": "L'asymétrique sert à échanger la clé de session ; ensuite le symétrique chiffre le trafic parce qu'il est beaucoup plus rapide." },
+      "source": { "book": "SOCN", "page": 172 }
+    },
+    {
+      "id": "cmp-sites",
+      "objective": "3.4",
+      "title": "Site chaud ou site froid ?",
+      "subtitle": "Le compromis entre rapidité de reprise et coût.",
+      "left": {
+        "title": "Site chaud (hot)",
+        "points": [
+          "Infrastructure **active en permanence**.",
+          "Données **synchronisées en continu**.",
+          "RTO et RPO très faibles : reprise en **minutes**.",
+          "Coût **très élevé** (doubleSite complet)."
+        ]
+      },
+      "right": {
+        "title": "Site froid (cold)",
+        "points": [
+          "Locaux et alimentation seulement.",
+          "Matériel et données à **installer et restaurer**.",
+          "Reprise en **jours ou semaines**.",
+          "Coût **faible**, mais RPO et RTO élevés."
+        ]
+      },
+      "conclusion": "Le site tiède (warm) est l'intermédiaire : matériel prêt, données restaurées, reprise en heures.",
+      "check": { "q": "Quel site offre le RPO le plus faible ?", "options": ["Site froid", "Site tiède", "Site chaud", "Aucun"], "answer": 2, "explain": "Le site chaud est synchronisé en continu : la perte de données est quasi nulle, donc le RPO est le plus faible." },
+      "source": { "book": "OBJ", "page": "3.4" }
+    },
+    {
+      "id": "cmp-access",
+      "objective": "4.5",
+      "title": "DAC ou MAC ?",
+      "subtitle": "Qui décide de l'accès : le propriétaire ou la politique ?",
+      "left": {
+        "title": "DAC — Discretionary",
+        "points": [
+          "Le **propriétaire** de la ressource décide.",
+          "Permissions transférables à d'autres utilisateurs.",
+          "Souple, mais risque de **propagation** des droits.",
+          "Exemple : fichiers personnels, partages Windows."
+        ]
+      },
+      "right": {
+        "title": "MAC — Mandatory",
+        "points": [
+          "La **politique système** décide, pas l'utilisateur.",
+          "Niveaux de sécurité et étiquettes (classifications).",
+          "Très strict, utilisé dans les environnements sensibles.",
+          "Exemple : SELinux, systèmes gouvernementaux."
+        ]
+      },
+      "conclusion": "RBAC est le modèle courant en entreprise : les droits dépendent du rôle, pas du propriétaire ni d'une étiquette.",
+      "check": { "q": "Dans quel modèle l'utilisateur ne peut-il pas transmettre ses droits ?", "options": ["DAC", "MAC", "RBAC", "Rule-based"], "answer": 1, "explain": "En MAC, c'est la politique centrale qui décide ; l'utilisateur ne peut pas modifier ni transmettre les droits." },
+      "source": { "book": "OBJ", "page": "4.5" }
+    },
+    {
+      "id": "cmp-scan",
+      "objective": "4.3",
+      "title": "Scan authentifié ou non authentifié ?",
+      "subtitle": "Deux perspectives complémentaires sur la même vulnérabilité.",
+      "left": {
+        "title": "Authentifié",
+        "points": [
+          "Le scanner dispose d'**identifiants** dédiés.",
+          "Voit les **versions et configurations internes**.",
+          "Moins de **faux positifs** et de faux négatifs.",
+          "Nécessite un compte temporaire, désactivé hors fenêtre."
+        ]
+      },
+      "right": {
+        "title": "Non authentifié",
+        "points": [
+          "Aucun identifiant : vue **externe**.",
+          "Montre ce que voit un **attaquant**.",
+          "Plus de faux positifs, mais utile pour la surface exposée.",
+          "Peut être réalisé sans contact avec l'équipe interne."
+        ]
+      },
+      "conclusion": "Un programme de vulnérabilités utilise les deux : externe pour l'exposition, authentifié pour la précision.",
+      "check": { "q": "Quel scan produit le moins de faux positifs ?", "options": ["Non authentifié", "Authentifié", "Les deux autant", "Aucun des deux"], "answer": 1, "explain": "Le scan authentifié connaît les versions et configurations réelles, donc il se trompe moins souvent." },
+      "source": { "book": "DSH", "page": 192, "printed": 170 }
+    },
+    {
+      "id": "cmp-pentest",
+      "objective": "5.5",
+      "title": "Boîte blanche ou boîte noire ?",
+      "subtitle": "La quantité d'information donnée au testeur change la portée du test.",
+      "left": {
+        "title": "Boîte blanche (known)",
+        "points": [
+          "Le testeur connaît **architecture, codes, schémas**.",
+          "Test **approfondi** et ciblé.",
+          "Simule un **insider** ou un audit interne.",
+          "Rapide à cadrer, mais moins réaliste pour une attaque externe."
+        ]
+      },
+      "right": {
+        "title": "Boîte noire (unknown)",
+        "points": [
+          "Aucune information interne fournie.",
+          "Commence par la **reconnaissance** passive et active.",
+          "Simule un **attaquant externe**.",
+          "Plus long, mais plus proche des conditions réelles."
+        ]
+      },
+      "conclusion": "La boîte grise (partiellement connue) est un compromis fréquent : quelques informations pour guider sans tout révéler.",
+      "check": { "q": "Quel type de test commence par une phase de reconnaissance ?", "options": ["Boîte blanche", "Boîte grise", "Boîte noire", "Audit interne"], "answer": 2, "explain": "Sans information fournie, le testeur doit d'abord découvrir la surface d'attaque : c'est la reconnaissance." },
+      "source": { "book": "OBJ", "page": "5.5" }
+    }
+  ]
+}

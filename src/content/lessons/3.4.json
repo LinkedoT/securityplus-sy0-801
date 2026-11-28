@@ -19,6 +19,10 @@
         "diagramId": "d-3.4-L01-recovery-sites"
       },
       {
+        "type": "comparison",
+        "comparisonId": "cmp-sites"
+      },
+      {
         "type": "p",
         "text": "Le **Defensive Security Handbook** sépare clairement les deux : la continuité d'activité vise la poursuite globale des affaires, tandis que la reprise après sinistre désigne les processus informatiques qui permettent d'atteindre les objectifs fixés par la continuité."
       },

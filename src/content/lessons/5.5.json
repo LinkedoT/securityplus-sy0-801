@@ -191,6 +191,10 @@
         "diagramId": "d-5.5-L02-frameworks"
       },
       {
+        "type": "comparison",
+        "comparisonId": "cmp-pentest"
+      },
+      {
         "type": "table",
         "head": [
           "Type",
