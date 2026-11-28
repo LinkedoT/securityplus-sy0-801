@@ -62,6 +62,7 @@ Chaque notion est rattachée à une **référence réelle** (livre, chapitre, pa
 - **Progression segmentée** par leçons / quiz / exercices / scénarios dans la fiche objectif.
 - **Cartes de vocabulaire** (3–5 mots-clés) en fin d'explication.
 - **Encadré « Pourquoi c'est à l'examen »** avec la référence `SY0-801 §X.Y` en haut de chaque notion.
+- **Taille de police réglable** : boutons A− / A+ dans la barre supérieure (Windows) et dans le menu hamburger (Android), quatre paliers (Compact 0,9 · Confort 1 · Large 1,15 · Très large 1,3), sauvegardés dans `sp801-font`. Seuls les textes sont mis à l'échelle via `--font-scale`, pas les schémas ni les cibles tactiles.
 
 ## Apprentissage visuel — schéma → explication → quiz
 

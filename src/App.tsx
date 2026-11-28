@@ -28,6 +28,7 @@ import TimelineView from './routes/TimelineView'
 import FavoritesView from './routes/FavoritesView'
 import { objectives as allObjectives } from './lib/content'
 import { notionsFor, isNotionDone } from './lib/notions'
+import { readFontIndex, writeFontIndex, fontLabel } from './lib/font'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -56,12 +57,16 @@ function Sidebar({
   mobileOpen,
   onClose,
   onToggle,
+  fontIdx,
+  onFont,
 }: {
   segs: string[]
   collapsed: boolean
   mobileOpen: boolean
   onClose: () => void
   onToggle: () => void
+  fontIdx: number
+  onFont: (index: number) => void
 }) {
   const { progress } = useProgress()
   const currentObj = segs[0] === 'objective' ? segs[1] : null
@@ -185,6 +190,13 @@ function Sidebar({
         >
           <span className="nav-ico">★</span><span className="nav-text">Favoris et historique</span>
         </button>
+
+        <div className="nav-label">Accessibilité</div>
+        <div className="font-control">
+          <button className="font-btn" onClick={() => onFont(fontIdx - 1)} disabled={fontIdx === 0} title="Réduire le texte">A−</button>
+          <span className="font-label">{fontLabel(fontIdx)}</span>
+          <button className="font-btn" onClick={() => onFont(fontIdx + 1)} disabled={fontIdx === 3} title="Agrandir le texte">A+</button>
+        </div>
 
         <div className="nav-label">Réviser</div>
         <button
@@ -401,12 +413,14 @@ function SearchOverlay({
   )
 }
 
-function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme }: {
+function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme, fontIdx, onFont }: {
   segs: string[]
   onSearch: () => void
   onMenu: () => void
   theme: 'light' | 'dark'
   onToggleTheme: () => void
+  fontIdx: number
+  onFont: (index: number) => void
 }) {
   const { progress } = useProgress()
   const nextObjective = allObjectives.find((o) => o.status === 'complete' && notionsFor(o.id).some((n) => !isNotionDone(n.id, progress)))
@@ -429,6 +443,10 @@ function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme }: {
             ▶ <span>Suivant</span>
           </button>
         )}
+        <div className="top-font">
+          <button className="font-btn" onClick={() => onFont(fontIdx - 1)} disabled={fontIdx === 0} title="Réduire le texte">A−</button>
+          <button className="font-btn" onClick={() => onFont(fontIdx + 1)} disabled={fontIdx === 3} title="Agrandir le texte">A+</button>
+        </div>
         <button
           className="theme-toggle"
           onClick={onToggleTheme}
@@ -503,6 +521,7 @@ function Shell() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try { return (localStorage.getItem('sp801-theme') as 'light' | 'dark') || 'dark' } catch { return 'dark' }
   })
+  const [fontIdx, setFontIdx] = useState(readFontIndex)
   const { setLastLocation, progress, importData } = useProgress()
   const progressRef = useRef(progress)
   progressRef.current = progress
@@ -540,6 +559,8 @@ function Shell() {
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem('sp801-theme', theme) } catch { /* stockage indisponible */ }
   }, [theme])
+
+  useEffect(() => { writeFontIndex(fontIdx) }, [fontIdx])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -594,6 +615,8 @@ function Shell() {
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
         onToggle={() => setCollapsed((v) => !v)}
+        fontIdx={fontIdx}
+        onFont={setFontIdx}
       />
       {mobileOpen && <button className="nav-backdrop" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} />}
       <div className="main">
@@ -603,6 +626,8 @@ function Shell() {
           onMenu={() => setMobileOpen(true)}
           theme={theme}
           onToggleTheme={toggleTheme}
+          fontIdx={fontIdx}
+          onFont={setFontIdx}
         />
         <div className="content">
           <div className="fade-in" key={segs.join('/')}>
