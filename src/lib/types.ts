@@ -214,4 +214,6 @@ export interface Progress {
   lastLocation?: string
   days: string[]
   history: Activity[]
+  favorites: string[]
+  recent: string[]
 }

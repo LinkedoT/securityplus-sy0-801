@@ -63,7 +63,7 @@ export default function VisualLesson({
   focusMode: boolean
   onToggleFocus: () => void
 }) {
-  const { progress, completeNotion, setLastLocation } = useProgress()
+  const { progress, completeNotion, setLastLocation, toggleFavorite, pushRecent } = useProgress()
   const [step, setStep] = useState<Step>(0)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const notion = useMemo(
@@ -83,13 +83,17 @@ export default function VisualLesson({
     if (!notion) return
     const path = `objective/${objectiveId}/notion/${notion.id}`
     if (progress.lastLocation !== path) setLastLocation(path)
-  }, [notion, objectiveId, progress.lastLocation, setLastLocation])
+    if (progress.recent[0] !== notion.id) pushRecent(notion.id)
+  }, [notion, objectiveId, progress.lastLocation, progress.recent, setLastLocation, pushRecent])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
-      if (e.key === 'ArrowRight' && next) navigate(`objective/${objectiveId}/notion/${next.id}`)
-      if (e.key === 'ArrowLeft' && prev) navigate(`objective/${objectiveId}/notion/${prev.id}`)
+      if (e.key === '1') setStep(0)
+      if (e.key === '2') setStep(1)
+      if (e.key === '3') setStep(2)
+      if ((e.key === 'ArrowRight' || e.key.toLowerCase() === 'k') && next) navigate(`objective/${objectiveId}/notion/${next.id}`)
+      if ((e.key === 'ArrowLeft' || e.key.toLowerCase() === 'j') && prev) navigate(`objective/${objectiveId}/notion/${prev.id}`)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -109,6 +113,7 @@ export default function VisualLesson({
   const currentModule = moduleOf(notion)
   const nextModule = next ? moduleOf(next) : undefined
   const related = relatedNotions(notion, 3)
+  const vocab = notion.explanation.filter((b) => b.type === 'term')
 
   const finish = () => {
     completeNotion(objectiveId, notion.id)
@@ -175,10 +180,21 @@ export default function VisualLesson({
           <strong>N{idx + 1}/{all.length}</strong>
         </div>
         <div className="visual-head-actions">
+          <button
+            className={`focus-btn fav-btn ${progress.favorites.includes(notion.id) ? 'active' : ''}`}
+            onClick={() => toggleFavorite(notion.id)}
+            title="Épingler cette notion"
+          >
+            {progress.favorites.includes(notion.id) ? '★ Favori' : '☆ Favori'}
+          </button>
           <button className="focus-btn" onClick={copyLink} title="Copier le lien de cette notion">⧉ Copier le lien</button>
           <button className="focus-btn" onClick={onToggleFocus} title="Mode focus">
             {focusMode ? '✕ Quitter' : '◎ Mode focus'}
           </button>
+        </div>
+        <div className="exam-why">
+          <span className="tag">SY0-801 §{o.id}</span>
+          {o.summary}
         </div>
         <h1 className="page-title">{notion.title}</h1>
         <div className="visual-tabs">
@@ -208,6 +224,20 @@ export default function VisualLesson({
               {notion.explanation.length ? notion.explanation.map((b, i) => <BlockView key={i} block={b} />)
                 : <p>Observez le schéma ci-dessus, puis passez au quiz pour vérifier votre compréhension.</p>}
             </div>
+            {vocab.length > 0 && (
+              <div className="vocab-block">
+                <div className="section-title" style={{ marginBottom: 8 }}>Mots-clés à retenir</div>
+                <div className="vocab-grid">
+                  {vocab.slice(0, 5).map((b, i) => (
+                    <div className="vocab-card" key={i}>
+                      <strong>{String(b.en ?? '')}</strong>
+                      <span>{String(b.fr ?? '')}</span>
+                      {b.field && <small>{String(b.field)}</small>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="visual-actions">
               <button className="btn" onClick={() => setStep(0)}>← Revoir le schéma</button>
               <button className="btn btn-primary" onClick={() => setStep(2)}>Passer au quiz →</button>

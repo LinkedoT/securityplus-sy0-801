@@ -51,6 +51,18 @@ Chaque notion est rattachée à une **référence réelle** (livre, chapitre, pa
 - **Minimap de position** dans chaque notion : `D1 › 1.1 › M2 › N3`, chaque niveau cliquable.
 - **Lien partageable** : bouton « Copier le lien » sur chaque notion (avec fallback presse-papiers).
 
+## Optimisations complémentaires
+
+- **Bouton « Suivant »** dans la barre supérieure : saute directement à la première notion jamais étudiée.
+- **Onglets de domaines `D1`–`D5`** dans chaque fiche objectif, pour changer de domaine sans menu.
+- **Favoris épinglés** (☆) et **historique « Retour à… »** des 5 dernières notions, dans le menu.
+- **Navigation clavier** : `1/2/3` pour Visuel/Explication/Quiz, `J/K` ou flèches pour changer de notion.
+- **Schémas en mode examen** : les étiquettes sont masquées, on touche une zone pour révéler le composant (correction immédiate).
+- **Termes officiels surlignés** dans les explications : un toucher ouvre une mini-fiche définition + exemple + lien vers la notion (acronymes inclus).
+- **Progression segmentée** par leçons / quiz / exercices / scénarios dans la fiche objectif.
+- **Cartes de vocabulaire** (3–5 mots-clés) en fin d'explication.
+- **Encadré « Pourquoi c'est à l'examen »** avec la référence `SY0-801 §X.Y` en haut de chaque notion.
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :

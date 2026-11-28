@@ -12,6 +12,7 @@ import { modulesFor } from '../lib/modules'
 import { isUnlocked, unlockHint } from '../lib/learning'
 import { navigate } from '../lib/router'
 import { CoverageBadge, ProgressBar } from '../components/ui'
+import SegmentedProgress from '../components/SegmentedProgress'
 
 export default function ObjectiveView({ objectiveId }: { objectiveId: string }) {
   const { progress } = useProgress()
@@ -70,6 +71,24 @@ export default function ObjectiveView({ objectiveId }: { objectiveId: string }) 
       </div>
 
       <p className="page-sub" style={{ marginTop: 16 }}>{o.summary}</p>
+
+      <div className="domain-tabs" role="group" aria-label="Changer de domaine">
+        {[1, 2, 3, 4, 5].map((id) => {
+          const d = domainById.get(id)!
+          return (
+            <button
+              key={id}
+              className={`domain-tab ${id === o.domain ? 'active' : ''}`}
+              style={{ ['--dc' as any]: d.color }}
+              onClick={() => navigate(`domain/${id}`)}
+              title={d.fr}
+            >
+              D{id}
+            </button>
+          )
+        })}
+      </div>
+      <SegmentedProgress objectiveId={o.id} color={domain.color} />
 
       {!isUnlocked(o, progress) && (
         <div className="callout warning" style={{ marginTop: 18 }}>

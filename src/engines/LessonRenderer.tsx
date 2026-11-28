@@ -4,6 +4,7 @@ import type { Block } from '../lib/types'
 import DiagramView from './DiagramView'
 import SimulationView from './SimulationView'
 import { Rich } from '../components/ui'
+import GlossaryText from '../components/GlossaryText'
 
 const BOOK_NAMES: Record<string, string> = {
   DSH: 'Defensive Security Handbook',
@@ -76,14 +77,14 @@ export function BlockView({ block }: { block: Block }) {
     case 'lead':
       return <p className="lead"><Rich text={block.text} /></p>
     case 'p':
-      return <p><Rich text={block.text} /></p>
+      return <p><GlossaryText text={block.text} /></p>
     case 'h':
       return <h3>{block.text}</h3>
     case 'list':
       return block.ordered ? (
-        <ol>{block.items.map((it: string, i: number) => <li key={i}><Rich text={it} /></li>)}</ol>
+        <ol>{block.items.map((it: string, i: number) => <li key={i}><GlossaryText text={it} /></li>)}</ol>
       ) : (
-        <ul>{block.items.map((it: string, i: number) => <li key={i}><Rich text={it} /></li>)}</ul>
+        <ul>{block.items.map((it: string, i: number) => <li key={i}><GlossaryText text={it} /></li>)}</ul>
       )
     case 'term':
       return (

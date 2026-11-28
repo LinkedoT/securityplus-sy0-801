@@ -25,6 +25,9 @@ import ProgramMap from './engines/ProgramMap'
 import NotionsDeck from './routes/NotionsDeck'
 import ModuleRecap from './components/ModuleRecap'
 import TimelineView from './routes/TimelineView'
+import FavoritesView from './routes/FavoritesView'
+import { objectives as allObjectives } from './lib/content'
+import { notionsFor, isNotionDone } from './lib/notions'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -175,6 +178,13 @@ function Sidebar({
         >
           <span className="nav-ico">╫</span><span className="nav-text">Parcours vertical</span>
         </button>
+        <button
+          className={`nav-item ${segs[0] === 'favorites' ? 'active' : ''}`}
+          onClick={() => go('favorites')}
+          title="Favoris et historique"
+        >
+          <span className="nav-ico">★</span><span className="nav-text">Favoris et historique</span>
+        </button>
 
         <div className="nav-label">Réviser</div>
         <button
@@ -272,6 +282,9 @@ function Breadcrumbs({ segs }: { segs: string[] }) {
   } else if (segs[0] === 'timeline') {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Parcours vertical' })
+  } else if (segs[0] === 'favorites') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Favoris et historique' })
   }
   const hidden = compact && items.length > 2
   const shown = hidden ? items.slice(-2) : items
@@ -395,6 +408,9 @@ function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme }: {
   theme: 'light' | 'dark'
   onToggleTheme: () => void
 }) {
+  const { progress } = useProgress()
+  const nextObjective = allObjectives.find((o) => o.status === 'complete' && notionsFor(o.id).some((n) => !isNotionDone(n.id, progress)))
+  const nextNotion = nextObjective ? notionsFor(nextObjective.id).find((n) => !isNotionDone(n.id, progress)) : undefined
   return (
     <header className="topbar">
       <button className="menu-button" onClick={onMenu} title="Ouvrir le menu" aria-label="Ouvrir le menu">
@@ -404,6 +420,15 @@ function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme }: {
       </button>
       <Breadcrumbs segs={segs} />
       <div className="topbar-right">
+        {nextNotion && (
+          <button
+            className="next-btn"
+            title="Aller à la prochaine notion à étudier"
+            onClick={() => navigate(`objective/${nextObjective!.id}/notion/${nextNotion.id}`)}
+          >
+            ▶ <span>Suivant</span>
+          </button>
+        )}
         <button
           className="theme-toggle"
           onClick={onToggleTheme}
@@ -442,6 +467,8 @@ function Router({ segs, focusMode, onToggleFocus }: { segs: string[]; focusMode:
       return <NotionsDeck />
     case 'timeline':
       return <TimelineView />
+    case 'favorites':
+      return <FavoritesView />
     case 'domain':
       return <DomainView id={Number(segs[1])} />
     case 'objective':

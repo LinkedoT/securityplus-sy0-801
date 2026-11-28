@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Diagram, DiagramNode } from '../lib/types'
 import { Rich } from '../components/ui'
 
-type Mode = 'explore' | 'quiz' | 'order'
+type Mode = 'explore' | 'quiz' | 'order' | 'exam'
 
 /** Rendu mobile des schémas : cartes verticales, sans défilement horizontal. */
 export default function MobileDiagram({ diagram }: { diagram: Diagram }) {
@@ -19,13 +19,14 @@ export default function MobileDiagram({ diagram }: { diagram: Diagram }) {
   }, [diagram])
 
   const modes: Mode[] = useMemo(() => {
-    const m: Mode[] = ['explore']
+    const m: Mode[] = ['explore', 'exam']
     if (diagram.quiz) m.push('quiz')
     if (diagram.sequence?.length) m.push('order')
     return m
   }, [diagram])
 
   const tapNode = (id: string) => {
+    if (mode === 'exam') { setAnswer(id); setOpen(id); return }
     if (mode === 'explore') { setOpen((v) => (v === id ? null : id)); return }
     if (mode === 'quiz') { setAnswer(id); setOpen(id); return }
     if (order.includes(id)) return
@@ -50,7 +51,7 @@ export default function MobileDiagram({ diagram }: { diagram: Diagram }) {
       <div className="md-modes">
         {modes.map((m) => (
           <button key={m} className={`btn btn-sm ${mode === m ? 'btn-primary' : 'btn-ghost'}`} onClick={() => reset(m)}>
-            {m === 'explore' ? 'Explorer' : m === 'quiz' ? 'Quiz' : 'Ordre'}
+            {m === 'explore' ? 'Explorer' : m === 'exam' ? 'Mode examen' : m === 'quiz' ? 'Quiz' : 'Ordre'}
           </button>
         ))}
       </div>
@@ -98,8 +99,8 @@ export default function MobileDiagram({ diagram }: { diagram: Diagram }) {
         <div className="md-flow">
           {nodes.map((n, i) => {
             const isOpen = open === n.id
-            const isCorrect = mode === 'quiz' && answer === diagram.quiz?.answer && n.id === answer
-            const isWrong = mode === 'quiz' && answer === n.id && n.id !== diagram.quiz?.answer
+            const isCorrect = (mode === 'quiz' || mode === 'exam') && answer === diagram.quiz?.answer && n.id === answer
+            const isWrong = (mode === 'quiz' || mode === 'exam') && answer === n.id && n.id !== diagram.quiz?.answer
             const orderIdx = order.indexOf(n.id)
             const next = mode === 'order' && !orderDone && diagram.sequence?.[order.length] === n.id
             return (
@@ -113,8 +114,8 @@ export default function MobileDiagram({ diagram }: { diagram: Diagram }) {
                     {orderIdx >= 0 ? orderIdx + 1 : mode === 'order' ? '•' : String(i + 1)}
                   </span>
                   <span className="md-node-body">
-                    <strong>{n.label}</strong>
-                    {n.sub && <small>{n.sub}</small>}
+                    <strong>{mode === 'exam' && open !== n.id ? `Zone ${i + 1}` : n.label}</strong>
+                    {n.sub && mode !== 'exam' && <small>{n.sub}</small>}
                   </span>
                   <span className="md-node-chevron">{isOpen ? '▴' : '▾'}</span>
                 </button>

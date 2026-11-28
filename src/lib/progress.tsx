@@ -24,6 +24,8 @@ export function emptyProgress(): Progress {
     settings: { dailyGoal: 30, lang: 'fr+en' },
     days: [],
     history: [],
+    favorites: [],
+    recent: [],
   }
 }
 
@@ -55,6 +57,8 @@ interface ProgressApi {
   completeScenario: (objectiveId: string, scenarioId: string, minutes?: number) => void
   completeNotion: (objectiveId: string, notionId: string) => void
   resetNotions: (objectiveId: string) => void
+  toggleFavorite: (notionId: string) => void
+  pushRecent: (notionId: string) => void
   gradeCard: (cardId: string, grade: 'again' | 'hard' | 'good') => void
   setLastLocation: (loc: string) => void
   setDailyGoal: (n: number) => void
@@ -97,6 +101,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       merged.srs = base.srs ?? {}
       merged.days = Array.isArray(base.days) ? base.days : []
       merged.history = Array.isArray(base.history) ? base.history : []
+      merged.favorites = Array.isArray(base.favorites) ? base.favorites : []
+      merged.recent = Array.isArray(base.recent) ? base.recent : []
       if (!merged.days.includes(today())) merged.days.push(today())
       setProgress(merged)
       loaded.current = true
@@ -202,6 +208,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           const o = ensureObjective(p, objectiveId)
           if (!o.notionsDone!.includes(notionId)) o.notionsDone!.push(notionId)
         }),
+      toggleFavorite: (notionId) =>
+        mutate((p) => {
+          p.favorites = p.favorites.includes(notionId)
+            ? p.favorites.filter((x) => x !== notionId)
+            : [...p.favorites, notionId]
+        }),
+      pushRecent: (notionId) =>
+        mutate((p) => {
+          p.recent = [notionId, ...p.recent.filter((x) => x !== notionId)].slice(0, 5)
+        }),
       resetNotions: (objectiveId) =>
         mutate((p) => {
           const o = ensureObjective(p, objectiveId)
@@ -251,6 +267,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         merged.objectives = data.objectives ?? {}
         merged.srs = data.srs ?? {}
         merged.history = Array.isArray(data.history) ? data.history : []
+        merged.favorites = Array.isArray(data.favorites) ? data.favorites : []
+        merged.recent = Array.isArray(data.recent) ? data.recent : []
         setProgress(merged)
       },
     }),

@@ -33,7 +33,7 @@ const KIND_STROKE: Record<string, string> = {
 
 export default function DiagramView({ diagram }: { diagram: Diagram }) {
   const modes = useMemo(() => {
-    const m = ['explore']
+    const m = ['explore', 'exam']
     if (diagram.quiz) m.push('quiz')
     if (diagram.sequence?.length) m.push('order')
     return m
@@ -138,6 +138,11 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
   const orderDone = order.length === (diagram.sequence?.length ?? 0)
 
   function clickNode(id: string) {
+    if (mode === 'exam') {
+      setAnswer(id)
+      setSelected(id)
+      return
+    }
     if (mode === 'explore') {
       setSelected(id)
     } else if (mode === 'quiz') {
@@ -181,7 +186,7 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
               className={`btn btn-sm ${mode === m ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => resetMode(m)}
             >
-              {m === 'explore' ? 'Explorer' : m === 'quiz' ? 'Quiz' : 'Remettre en ordre'}
+              {m === 'explore' ? 'Explorer' : m === 'exam' ? 'Mode examen' : m === 'quiz' ? 'Quiz' : 'Remettre en ordre'}
             </button>
           ))}
         </div>
@@ -252,12 +257,12 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
                 </g>
               )
             })}
-            {nodes.map((n) => {
+            {nodes.map((n, ni) => {
               const w = n.w ?? 158
               const h = n.h ?? 54
               const isSel = selected === n.id
-              const isCorrect = mode === 'quiz' && answer && n.id === diagram.quiz!.answer
-              const isWrong = mode === 'quiz' && answer === n.id && n.id !== diagram.quiz!.answer
+              const isCorrect = (mode === 'quiz' || mode === 'exam') && answer && n.id === diagram.quiz!.answer
+              const isWrong = (mode === 'quiz' || mode === 'exam') && answer === n.id && n.id !== diagram.quiz!.answer
               const orderIdx = order.indexOf(n.id)
               const orderNext = mode === 'order' && !orderDone && diagram.sequence![order.length] === n.id
               return (
@@ -279,9 +284,9 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
                     strokeWidth={isSel || orderNext ? 2 : 1.2}
                   />
                   <text x={n.x + w / 2} y={n.y + (n.sub ? h / 2 - 2 : h / 2 + 4)} textAnchor="middle" className="node-label">
-                    {n.label}
+                    {mode === 'exam' && selected !== n.id ? `Zone ${ni + 1}` : n.label}
                   </text>
-                  {n.sub && (
+                  {n.sub && mode !== 'exam' && (
                     <text x={n.x + w / 2} y={n.y + h / 2 + 15} textAnchor="middle" className="node-sub">
                       {n.sub}
                     </text>
