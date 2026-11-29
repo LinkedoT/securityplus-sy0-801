@@ -59,6 +59,7 @@ export default function Dashboard() {
             <button onClick={() => navigate('timeline')}>╫ Parcours vertical</button>
             <button onClick={() => navigate('exam')}>◎ Examen blanc</button>
             <button onClick={() => navigate('errors')}>! Mes erreurs</button>
+            <button onClick={() => navigate('plan')}>▦ Plan de révision</button>
           </div>
         </div>
       </section>

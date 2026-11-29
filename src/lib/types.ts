@@ -177,7 +177,13 @@ export interface ExamResult {
   perDomain: Record<number, { correct: number; total: number }>
 }
 
-export type ActivityKind = 'lesson' | 'quiz' | 'pbq' | 'scenario' | 'card'
+export type ActivityKind = 'lesson' | 'quiz' | 'pbq' | 'scenario' | 'card' | 'notion' | 'review'
+
+export interface NotionState {
+  step: number
+  picked: number | null
+  revealed: boolean
+}
 
 export interface Activity {
   date: string
@@ -251,4 +257,5 @@ export interface Progress {
   onboarded: boolean
   tutorialDone: boolean
   mode: 'guided' | 'explorer'
+  notionState: Record<string, NotionState>
 }

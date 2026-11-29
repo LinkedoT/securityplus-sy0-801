@@ -1541,3 +1541,69 @@ body { font-size: calc(15.5px * var(--font-scale)); line-height: 1.68; }
   .today-plan-row { grid-template-columns: 70px minmax(0, 1fr) 22px; }
   .today-plan-row .faint { display: none; }
 }
+
+
+/* ---------- Rappel actif avant révélation ---------- */
+.recall-gate {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+  padding: 24px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface-2));
+}
+.recall-mark {
+  width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
+  font-family: var(--mono); font-size: 24px; font-weight: 750; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.recall-gate h3 { font-size: calc(18px * var(--font-scale)); margin: 0; line-height: 1.45; }
+.recall-gate p { max-width: 68ch; margin: 0; }
+.recall-gate .visual-actions { width: 100%; margin-top: 4px; }
+.today-resume { margin: 8px 0 0 !important; color: var(--accent) !important; font-weight: 650; }
+
+/* ---------- Plan de révision ---------- */
+.plan-screen { max-width: 1180px; }
+.plan-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 18px; }
+.plan-stats .card { display: flex; flex-direction: column; gap: 5px; }
+.plan-stats strong { font-family: var(--mono); font-size: 18px; color: var(--accent); }
+.plan-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.plan-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.plan-day { padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); min-height: 160px; }
+.plan-day.today { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.plan-day-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.plan-day-head strong { font-size: 11.5px; text-transform: capitalize; }
+.plan-item {
+  display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left;
+  padding: 9px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer;
+  transition: transform 130ms ease, border-color 130ms ease;
+}
+.plan-item:hover { transform: translateY(-1px); border-color: var(--accent); }
+.plan-icon {
+  width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px;
+  font-family: var(--mono); font-size: 11px; font-weight: 750;
+  background: var(--elev); color: var(--muted);
+}
+.plan-item.error .plan-icon { color: var(--bad); }
+.plan-item.review .plan-icon { color: var(--accent); }
+.plan-item.new .plan-icon { color: var(--ok); }
+.plan-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.plan-kind { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+.plan-body strong { font-size: 11.5px; line-height: 1.35; }
+.plan-body small { font-size: 10px; color: var(--faint); line-height: 1.35; }
+.plan-go { color: var(--accent); font-size: 12px; flex: none; }
+.plan-empty { padding: 12px 2px; display: block; }
+
+@media (max-width: 1100px) {
+  .plan-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plan-stats { grid-template-columns: 1fr; }
+  .recall-gate { padding: 18px; }
+}
+@media (max-width: 640px) {
+  .plan-grid { grid-template-columns: 1fr; }
+  .plan-day { min-height: 0; }
+  .plan-body small { font-size: 10.5px; }
+}

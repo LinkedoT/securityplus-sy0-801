@@ -17,14 +17,16 @@ const TIPS = [
   'Répondez au quiz autant de fois que nécessaire — aucune pénalité.',
 ]
 
-function MiniQuiz({ question, onPass }: { question: QuizQuestion; onPass: () => void }) {
-  const [picked, setPicked] = useState<number | null>(null)
+function MiniQuiz({ question, onPass, picked, onPicked }: {
+  question: QuizQuestion
+  onPass: () => void
+  picked: number | null
+  onPicked: (n: number | null) => void
+}) {
   const [tries, setTries] = useState(0)
   const options = question.options ?? []
   const answers = question.answer ?? []
   const correct = picked !== null && answers.includes(picked)
-
-  useEffect(() => { setPicked(null); setTries(0) }, [question.id])
 
   return (
     <div className="visual-quiz">
@@ -38,7 +40,7 @@ function MiniQuiz({ question, onPass }: { question: QuizQuestion; onPass: () => 
             else if (i === picked) cls += ' wrong'
           }
           return (
-            <button key={i} className={cls} disabled={picked !== null} onClick={() => { setPicked(i); if (answers.includes(i)) onPass() }}>
+            <button key={i} className={cls} disabled={picked !== null} onClick={() => { onPicked(i); if (answers.includes(i)) onPass() }}>
               <span className="visual-opt-letter">{String.fromCharCode(65 + i)}</span>
               <span>{opt}</span>
             </button>
@@ -51,7 +53,7 @@ function MiniQuiz({ question, onPass }: { question: QuizQuestion; onPass: () => 
           {question.explain}
         </div>
       )}
-      <button className="btn btn-sm" style={{ marginTop: 12 }} onClick={() => { setPicked(null); setTries((n) => n + 1) }}>
+      <button className="btn btn-sm" style={{ marginTop: 12 }} onClick={() => { onPicked(null); setTries((n) => n + 1) }}>
         Recommencer le quiz{tries > 0 ? ` (${tries})` : ''}
       </button>
     </div>
@@ -69,14 +71,21 @@ export default function VisualLesson({
   focusMode: boolean
   onToggleFocus: () => void
 }) {
-  const { progress, completeNotion, setLastLocation, toggleFavorite, pushRecent, setTutorialDone } = useProgress()
-  const [step, setStep] = useState<Step>(0)
-  const [tip, setTip] = useState(0)
-  const touch = useRef<{ x: number; y: number } | null>(null)
+  const { progress, ready, completeNotion, setLastLocation, toggleFavorite, pushRecent, setTutorialDone, setNotionState } = useProgress()
   const notion = useMemo(
     () => (notionId ? notionById(notionId) : notionsFor(objectiveId)[0]),
     [notionId, objectiveId]
   )
+  const saved = notion ? progress.notionState[notion.id] : undefined
+  const savedRef = useRef(saved)
+  savedRef.current = saved
+  const setNotionStateRef = useRef(setNotionState)
+  setNotionStateRef.current = setNotionState
+  const [step, setStep] = useState<Step>(() => ((savedRef.current?.step ?? 0) as Step))
+  const [picked, setPicked] = useState<number | null>(savedRef.current?.picked ?? null)
+  const [revealed, setRevealed] = useState(savedRef.current?.revealed ?? false)
+  const [tip, setTip] = useState(0)
+  const touch = useRef<{ x: number; y: number } | null>(null)
   const o = objectiveById.get(objectiveId)
   const domain = o ? domainById.get(o.domain) : undefined
   const all = notionsFor(objectiveId)
@@ -84,7 +93,18 @@ export default function VisualLesson({
   const next: Notion | undefined = all[idx + 1]
   const prev: Notion | undefined = all[idx - 1]
 
-  useEffect(() => { setStep(0) }, [notion?.id, objectiveId])
+  useEffect(() => {
+    if (!ready) return
+    const s = savedRef.current
+    setStep(((s?.step ?? 0) as Step))
+    setPicked(s?.picked ?? null)
+    setRevealed(s?.revealed ?? false)
+  }, [notion?.id, objectiveId, ready])
+
+  useEffect(() => {
+    if (!ready || !notion) return
+    setNotionStateRef.current(notion.id, { step, picked, revealed })
+  }, [notion?.id, step, picked, revealed, ready])
 
   useEffect(() => {
     if (!notion) return
@@ -121,6 +141,9 @@ export default function VisualLesson({
   const nextModule = next ? moduleOf(next) : undefined
   const related = relatedNotions(notion, 3)
   const vocab = notion.explanation.filter((b) => b.type === 'term')
+  const recallQuestion = notion.quizQuestion?.q
+    ?? notion.checks.find((b) => b.type === 'check')?.q
+    ?? `Qu'avez-vous retenu de « ${notion.title} » ?`
 
   const finish = () => {
     completeNotion(objectiveId, notion.id)
@@ -237,9 +260,25 @@ export default function VisualLesson({
           </>
         )}
 
-        {step === 1 && (
+        {step === 1 && !revealed && (
+          <div className="recall-gate">
+            <div className="visual-step-kicker">Étape 2 · Rappel actif</div>
+            <div className="recall-mark">?</div>
+            <h3>{recallQuestion}</h3>
+            <p className="faint small">Répondez mentalement ou à voix haute avant de lire. C'est le fait de chercher la réponse qui la fait retenir — pas la relecture.</p>
+            <div className="visual-actions">
+              <button className="btn" onClick={() => setStep(0)}>← Revoir le schéma</button>
+              <button className="btn btn-primary" onClick={() => setRevealed(true)}>Révéler l'explication →</button>
+            </div>
+          </div>
+        )}
+
+        {step === 1 && revealed && (
           <>
-            <div className="visual-step-kicker">Étape 2 · Comprendre</div>
+            <div className="spread" style={{ marginBottom: 10 }}>
+              <div className="visual-step-kicker">Étape 2 · Comprendre</div>
+              <button className="btn btn-sm btn-ghost" onClick={() => setRevealed(false)}>↺ Rejouer le rappel</button>
+            </div>
             <div className="lesson-body">
               {notion.explanation.length ? notion.explanation.map((b, i) => <BlockView key={i} block={b} />)
                 : <p>Observez le schéma ci-dessus, puis passez au quiz pour vérifier votre compréhension.</p>}
@@ -274,7 +313,10 @@ export default function VisualLesson({
               </div>
             ) : notion.quizQuestion ? (
               <MiniQuiz
+                key={notion.quizQuestion.id}
                 question={notion.quizQuestion}
+                picked={picked}
+                onPicked={setPicked}
                 onPass={() => undefined}
               />
             ) : (

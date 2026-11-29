@@ -38,8 +38,13 @@ export default function TodayView({ onExplore }: { onExplore: () => void }) {
               </div>
               <h2 style={{ fontSize: 18, margin: '14px 0 6px' }}>{nextNotion.title}</h2>
               <p className="faint small">Objectif {nextNotion.objectiveId} · {activeObjective.titleFr}</p>
+              {(() => {
+                const saved = progress.notionState[nextNotion.id]
+                if (!saved || saved.step <= 0) return null
+                return <p className="today-resume">↳ Reprise à l'étape {saved.step + 1} · {['Visuel', 'Explication', 'Quiz'][saved.step]}</p>
+              })()}
               <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => navigate(`objective/${nextNotion.objectiveId}/notion/${nextNotion.id}`)}>
-                Continuer →
+                {progress.notionState[nextNotion.id]?.step ? 'Reprendre →' : 'Continuer →'}
               </button>
             </>
           ) : (
@@ -55,7 +60,10 @@ export default function TodayView({ onExplore }: { onExplore: () => void }) {
           <div className="today-stat">{doneToday}<span>/ {plan.length} notions de la semaine</span></div>
           <ProgressBar value={plan.length ? Math.round((doneToday / plan.length) * 100) : 0} color={domain?.color} />
           <p className="faint small" style={{ marginTop: 12 }}>Avancez à votre rythme : une notion suffit pour progresser.</p>
-          <button className="btn btn-sm" style={{ marginTop: 12 }} onClick={() => navigate('exam')}>◎ Examen blanc</button>
+          <div className="row" style={{ marginTop: 12, gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn btn-sm" onClick={() => navigate('plan')}>▦ Plan de révision</button>
+            <button className="btn btn-sm" onClick={() => navigate('exam')}>◎ Examen blanc</button>
+          </div>
         </section>
       </div>
 

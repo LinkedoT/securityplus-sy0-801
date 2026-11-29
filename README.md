@@ -80,6 +80,12 @@ Chaque notion est rattachée à une **référence réelle** (livre, chapitre, pa
 - **Tutoriel contextuel** : trois astuces discrètes à la première notion (schéma, mots-clés, quiz), puis plus jamais affichées.
 - **Vue « Les trois étapes »** regroupant les cinq domaines en trois phases lisibles.
 
+## Révision espacée et rappel actif
+
+- **Plan de révision jusqu'à l'examen** : à partir de la date saisie, les notions à découvrir sont réparties selon le rythme choisi ; les notions terminées et les erreurs reviennent automatiquement à J+1, J+3 et J+7. Vue agenda par semaine, accessible en permanence depuis le menu, l'écran « Aujourd'hui » et le tableau de bord. Ouvrir un élément depuis le plan marque la révision comme faite et relance le cycle.
+- **Reprise exacte de la notion** : l'onglet actif (Visuel / Explication / Quiz), la réponse donnée au quiz et l'état du rappel sont mémorisés par notion. L'écran « Aujourd'hui » affiche « Reprise à l'étape 3 · Quiz » et le bouton devient « Reprendre ».
+- **Rappel actif avant révélation** : l'étape 2 commence par la question clé de la notion, sans explication. On répond mentalement ou à voix haute, puis on révèle le cours. Un bouton « Rejouer le rappel » permet de recommencer. Aucun contenu nouveau : la question provient du quiz ou de la vérification déjà présents dans la notion.
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :

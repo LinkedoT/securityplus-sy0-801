@@ -31,6 +31,7 @@ export function emptyProgress(): Progress {
     onboarded: false,
     tutorialDone: false,
     mode: 'guided',
+    notionState: {},
   }
 }
 
@@ -71,6 +72,8 @@ interface ProgressApi {
   setOnboarded: (data: { examDate: string; pace: 'gentle' | 'regular' | 'intense' }) => void
   setTutorialDone: () => void
   setMode: (mode: 'guided' | 'explorer') => void
+  setNotionState: (notionId: string, state: Partial<import('./types').NotionState>) => void
+  markReviewed: (notionId: string, objectiveId: string) => void
   gradeCard: (cardId: string, grade: 'again' | 'hard' | 'good') => void
   setLastLocation: (loc: string) => void
   setDailyGoal: (n: number) => void
@@ -120,6 +123,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       merged.onboarded = Boolean(base.onboarded)
       merged.tutorialDone = Boolean(base.tutorialDone)
       merged.mode = base.mode === 'explorer' ? 'explorer' : 'guided'
+      merged.notionState = base.notionState && typeof base.notionState === 'object' ? base.notionState : {}
       if (!merged.days.includes(today())) merged.days.push(today())
       setProgress(merged)
       loaded.current = true
@@ -224,7 +228,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       completeNotion: (objectiveId, notionId) =>
         mutate((p) => {
           const o = ensureObjective(p, objectiveId)
-          if (!o.notionsDone!.includes(notionId)) o.notionsDone!.push(notionId)
+          if (!o.notionsDone!.includes(notionId)) {
+            o.notionsDone!.push(notionId)
+            logActivity(p, 'notion', objectiveId, notionId, 100)
+          }
         }),
       toggleFavorite: (notionId) =>
         mutate((p) => {
@@ -250,6 +257,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       }),
       setTutorialDone: () => mutate((p) => { p.tutorialDone = true }),
       setMode: (mode) => mutate((p) => { p.mode = mode }),
+      setNotionState: (notionId, state) => mutate((p) => {
+        const old = p.notionState[notionId] ?? { step: 0, picked: null, revealed: false }
+        p.notionState[notionId] = { ...old, ...state }
+      }),
+      markReviewed: (notionId, objectiveId) => mutate((p) => {
+        logActivity(p, 'review', objectiveId, notionId, 100)
+      }),
       resetNotions: (objectiveId) =>
         mutate((p) => {
           const o = ensureObjective(p, objectiveId)
@@ -306,6 +320,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         merged.onboarded = Boolean(data.onboarded)
         merged.tutorialDone = Boolean(data.tutorialDone)
         merged.mode = data.mode === 'explorer' ? 'explorer' : 'guided'
+        merged.notionState = data.notionState && typeof data.notionState === 'object' ? data.notionState : {}
         setProgress(merged)
       },
     }),
