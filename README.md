@@ -86,6 +86,16 @@ Chaque notion est rattachée à une **référence réelle** (livre, chapitre, pa
 - **Reprise exacte de la notion** : l'onglet actif (Visuel / Explication / Quiz), la réponse donnée au quiz et l'état du rappel sont mémorisés par notion. L'écran « Aujourd'hui » affiche « Reprise à l'étape 3 · Quiz » et le bouton devient « Reprendre ».
 - **Rappel actif avant révélation** : l'étape 2 commence par la question clé de la notion, sans explication. On répond mentalement ou à voix haute, puis on révèle le cours. Un bouton « Rejouer le rappel » permet de recommencer. Aucun contenu nouveau : la question provient du quiz ou de la vérification déjà présents dans la notion.
 
+## Micro-cours interactif (format par défaut)
+
+Chaque notion, pour tout le programme, est désormais une suite de micro-écrans : **une courte explication qui tient sur un écran Android → un exercice interactif → une explication → un exercice…**, jusqu'à la notion suivante.
+
+- Les explications sont découpées automatiquement en blocs courts (au plus ~320 caractères) à partir des leçons officielles : aucun contenu n'est réécrit ni inventé.
+- Cinq formats d'exercices interactifs, tous générés depuis les données existantes : **QCM à une réponse**, **plusieurs réponses**, **mise en correspondance**, **toucher la bonne zone du schéma**, **remettre des étapes dans l'ordre**, plus un **appariage de vocabulaire bilingue** (terme officiel ↔ traduction).
+- Correction immédiate avec l'explication d'origine, bouton « Réessayer » puis « Continuer ».
+- Navigation au doigt (glisser) et au clavier (`←` / `→`), barre de progression « Micro-étape x/y », position mémorisée par notion.
+- Bouton **« Vue classique »** pour revenir à l'ancien format Visuel / Explication / Quiz, et **« Micro-cours »** pour repasser au nouveau format.
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :

@@ -1607,3 +1607,58 @@ body { font-size: calc(15.5px * var(--font-scale)); line-height: 1.68; }
   .plan-day { min-height: 0; }
   .plan-body small { font-size: 10.5px; }
 }
+
+
+/* ---------- Micro-cours : une idée, un exercice, et ainsi de suite ---------- */
+.micro-screen { max-width: 860px; padding-bottom: 30px; }
+.micro-head { padding: 4px 0 12px; }
+.micro-title { font-size: calc(21px * var(--font-scale)); margin: 10px 0 8px; line-height: 1.3; }
+.micro-progress-line { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.micro-head-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+.micro-card {
+  padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface); box-shadow: var(--shadow);
+  max-height: calc(100dvh - 170px); overflow-y: auto;
+}
+.micro-kicker {
+  font-family: var(--mono); font-size: 10px; font-weight: 750; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+}
+.micro-body { max-width: 74ch; font-size: calc(13.5px * var(--font-scale)); line-height: 1.55; }
+.micro-body p { font-size: inherit; }
+.micro-body > * + * { margin-top: 10px; }
+.micro-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.micro-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.micro-end { text-align: center; }
+.micro-end h2 { font-size: calc(19px * var(--font-scale)); margin: 4px 0 8px; }
+.micro-end .micro-actions { justify-content: center; }
+
+.micro-exercise { max-width: 70ch; }
+.micro-ex-kind { font-family: var(--mono); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.micro-q { font-size: calc(16px * var(--font-scale)); line-height: 1.45; margin: 0 0 14px; }
+.tap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tap-option, .order-chip {
+  padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-soft); cursor: pointer; font-size: 12.5px; text-align: left;
+}
+.tap-option:hover:not(:disabled), .order-chip:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+.tap-option.correct, .order-chip.correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--surface)); color: var(--ok); }
+.tap-option.wrong, .order-chip.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: var(--bad); }
+.order-zone { display: flex; flex-direction: column; gap: 6px; min-height: 52px; padding: 9px; border-radius: 9px; border: 1px dashed var(--border); background: var(--elev); }
+.order-bank { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.order-chip.placed { display: flex; gap: 9px; align-items: center; }
+.order-chip.placed span { font-family: var(--mono); font-size: 10px; color: var(--accent); }
+.micro-match { display: flex; gap: 9px; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); font-size: 12.5px; }
+.micro-match.correct { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.micro-match.wrong { border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+.micro-match select { max-width: 62%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--elev); color: var(--text); font-size: 12px; }
+
+@media (max-width: 640px) {
+  .micro-card { padding: 12px 13px; max-height: calc(100dvh - 150px); }
+  .micro-title { font-size: calc(17px * var(--font-scale)); margin: 6px 0; }
+  .micro-head-actions { margin-top: 6px; }
+  .micro-progress-line { margin-bottom: 4px; }
+  .tap-grid { grid-template-columns: 1fr; }
+  .micro-head-actions .focus-btn { font-size: 11px; }
+  .micro-q { font-size: calc(15px * var(--font-scale)); }
+}

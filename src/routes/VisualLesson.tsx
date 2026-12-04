@@ -218,6 +218,7 @@ export default function VisualLesson({
             {progress.favorites.includes(notion.id) ? '★ Favori' : '☆ Favori'}
           </button>
           <button className="focus-btn" onClick={copyLink} title="Copier le lien de cette notion">⧉ Copier le lien</button>
+          <button className="focus-btn" onClick={() => navigate(`objective/${objectiveId}/notion/${notion.id}`)} title="Micro-cours interactif">▣ Micro-cours</button>
           <button className="focus-btn" onClick={onToggleFocus} title="Mode focus">
             {focusMode ? '✕ Quitter' : '◎ Mode focus'}
           </button>

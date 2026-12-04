@@ -183,6 +183,7 @@ export interface NotionState {
   step: number
   picked: number | null
   revealed: boolean
+  microIndex?: number
 }
 
 export interface Activity {

@@ -35,6 +35,7 @@ import TodayView from './routes/TodayView'
 import Onboarding from './components/Onboarding'
 import { PHASES } from './lib/learning'
 import ReviewPlanView from './routes/ReviewPlanView'
+import MicroLesson from './routes/MicroLesson'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -566,7 +567,10 @@ function Router({ segs, focusMode, onToggleFocus, mode, onExplore }: {
       return <DomainView id={Number(segs[1])} />
     case 'objective':
       if (segs[2] === 'recap') return <ModuleRecap objectiveId={segs[1]} moduleId={segs[3]} />
-      if (segs[2] === 'notion') return <VisualLesson objectiveId={segs[1]} notionId={segs[3]} focusMode={focusMode} onToggleFocus={onToggleFocus} />
+      if (segs[2] === 'notion') {
+        if (segs[4] === 'classic') return <VisualLesson objectiveId={segs[1]} notionId={segs[3]} focusMode={focusMode} onToggleFocus={onToggleFocus} />
+        return <MicroLesson objectiveId={segs[1]} notionId={segs[3]} />
+      }
       if (segs[2] === 'lesson') return <LessonView objectiveId={segs[1]} lessonId={segs[3]} />
       if (segs[2] === 'flashcards') return <FlashcardsView objectiveId={segs[1]} />
       if (segs[2] === 'quiz') return <QuizView objectiveId={segs[1]} />
