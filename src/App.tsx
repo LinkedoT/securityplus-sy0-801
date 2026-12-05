@@ -36,6 +36,7 @@ import Onboarding from './components/Onboarding'
 import { PHASES } from './lib/learning'
 import ReviewPlanView from './routes/ReviewPlanView'
 import MicroLesson from './routes/MicroLesson'
+import SessionView from './routes/SessionView'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -134,6 +135,13 @@ function Sidebar({
           </button>
         </div>
         <p className="mode-hint">{mode === 'guided' ? 'Une notion à la fois, guidée par « Continuer ».' : 'Carte, timeline, notions et examen en accès libre.'}</p>
+        <button
+          className={`nav-item ${segs[0] === 'session' ? 'active' : ''}`}
+          onClick={() => go('session')}
+          title="Session éclair de 10 minutes"
+        >
+          <span className="nav-ico">▣</span><span className="nav-text">Session 10 min</span>
+        </button>
         <button
           className={`nav-item ${segs[0] === 'plan' ? 'active' : ''}`}
           onClick={() => go('plan')}
@@ -359,6 +367,9 @@ function Breadcrumbs({ segs, guided }: { segs: string[]; guided: boolean }) {
   } else if (segs[0] === 'plan') {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Plan de révision' })
+  } else if (segs[0] === 'session') {
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: 'Session 10 min' })
   }
   const hidden = compact && items.length > 2
   const shown = hidden ? items.slice(-2) : items
@@ -563,6 +574,8 @@ function Router({ segs, focusMode, onToggleFocus, mode, onExplore }: {
       return <ErrorsView />
     case 'plan':
       return <ReviewPlanView />
+    case 'session':
+      return <SessionView />
     case 'domain':
       return <DomainView id={Number(segs[1])} />
     case 'objective':

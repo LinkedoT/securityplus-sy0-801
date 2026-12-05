@@ -36,6 +36,7 @@ export default function ReviewPlanView() {
       </div>
 
       <div className="plan-pager">
+        <button className="btn btn-sm btn-primary" onClick={() => navigate('session')}>▣ Session 10 min</button>
         <button className="btn btn-sm" disabled={week === 0} onClick={() => setWeek((w) => w - 1)}>← Semaine précédente</button>
         <span className="small faint">Semaine {week + 1} / {weeks}</span>
         <button className="btn btn-sm" disabled={week >= weeks - 1} onClick={() => setWeek((w) => w + 1)}>Semaine suivante →</button>

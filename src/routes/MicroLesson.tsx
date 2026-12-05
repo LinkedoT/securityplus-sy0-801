@@ -21,6 +21,7 @@ export default function MicroLesson({ objectiveId, notionId }: { objectiveId: st
   const setterRef = useRef(setNotionState)
   setterRef.current = setNotionState
   const [index, setIndex] = useState(savedRef.current ?? 0)
+  const [tools, setTools] = useState(false)
   const touch = useRef<{ x: number; y: number } | null>(null)
 
   const steps = useMemo(() => (notion ? buildMicroSteps(notion) : []), [notion])
@@ -90,6 +91,7 @@ export default function MicroLesson({ objectiveId, notionId }: { objectiveId: st
   const finished = index >= steps.length
   const done = isNotionDone(notion.id, progress)
   const progressPct = Math.round((Math.min(index, steps.length) / steps.length) * 100)
+  const guided = progress.mode === 'guided'
 
   return (
     <div className="content-inner micro-screen" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -104,13 +106,26 @@ export default function MicroLesson({ objectiveId, notionId }: { objectiveId: st
           <span className="faint small">{MICRO_LABELS[step.kind]}</span>
         </div>
         <ProgressBar value={progressPct} color={domain?.color} />
-        <div className="micro-head-actions">
-          <button
-            className={`focus-btn fav-btn ${progress.favorites.includes(notion.id) ? 'active' : ''}`}
-            onClick={() => toggleFavorite(notion.id)}
-          >{progress.favorites.includes(notion.id) ? '★ Favori' : '☆ Favori'}</button>
-          <button className="focus-btn" onClick={() => navigate(`objective/${objectiveId}/notion/${notion.id}/classic`)}>☰ Vue classique</button>
-        </div>
+        {guided ? (
+          <>
+            <button className="micro-tools-btn" onClick={() => setTools((v) => !v)} title="Outils et options">⋯ Outils</button>
+            {tools && (
+              <div className="micro-tools">
+                <button onClick={() => toggleFavorite(notion.id)}>{progress.favorites.includes(notion.id) ? '★ Retirer des favoris' : '☆ Épingler cette notion'}</button>
+                <button onClick={() => navigate(`objective/${objectiveId}/notion/${notion.id}/classic`)}>☰ Vue classique</button>
+                <button onClick={() => navigate(`objective/${objectiveId}`)}>← Retour à l'objectif</button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="micro-head-actions">
+            <button
+              className={`focus-btn fav-btn ${progress.favorites.includes(notion.id) ? 'active' : ''}`}
+              onClick={() => toggleFavorite(notion.id)}
+            >{progress.favorites.includes(notion.id) ? '★ Favori' : '☆ Favori'}</button>
+            <button className="focus-btn" onClick={() => navigate(`objective/${objectiveId}/notion/${notion.id}/classic`)}>☰ Vue classique</button>
+          </div>
+        )}
       </div>
 
       {!finished && step.kind === 'visual' && (
@@ -134,7 +149,7 @@ export default function MicroLesson({ objectiveId, notionId }: { objectiveId: st
 
       {!finished && step.kind === 'interact' && (
         <div className="micro-card fade-in" key={step.id}>
-          <MicroExerciseView exercise={step.exercise} onDone={() => go(index + 1)} />
+          <MicroExerciseView exercise={step.exercise} guided={guided} onDone={() => go(index + 1)} />
         </div>
       )}
 
@@ -144,13 +159,13 @@ export default function MicroLesson({ objectiveId, notionId }: { objectiveId: st
           <h2>{done ? 'Déjà comprise — bien retenu.' : 'Bien joué, notion comprise.'}</h2>
           <p className="faint small">{steps.filter((s) => s.kind === 'interact').length} exercices interactifs dans cette notion.</p>
           <div className="micro-actions">
-            <button className="btn" onClick={() => go(0)}>↺ Reprendre du début</button>
+            {!guided && <button className="btn" onClick={() => go(0)}>↺ Reprendre du début</button>}
             <button className="btn btn-primary" onClick={finish}>{next ? 'Notion suivante →' : 'Terminer l’objectif →'}</button>
           </div>
         </div>
       )}
 
-      {!finished && (
+      {!finished && !guided && (
         <div className="micro-footer">
           <button className="btn btn-sm btn-ghost" disabled={index === 0} onClick={() => go(index - 1)}>← Précédent</button>
           <span className="faint small">Glissez ou utilisez ← →</span>

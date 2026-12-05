@@ -96,6 +96,12 @@ Chaque notion, pour tout le programme, est désormais une suite de micro-écrans
 - Navigation au doigt (glisser) et au clavier (`←` / `→`), barre de progression « Micro-étape x/y », position mémorisée par notion.
 - Bouton **« Vue classique »** pour revenir à l'ancien format Visuel / Explication / Quiz, et **« Micro-cours »** pour repasser au nouveau format.
 
+## Réduction de la charge cognitive
+
+- **Session 10 minutes** : exactement 2 explications courtes et 2 exercices, une seule action par écran, sans décision de navigation. Accessible depuis « Aujourd'hui », le plan de révision et le menu.
+- **Une seule action évidente par écran** en mode Débutant : les commandes secondaires (favori, vue classique, retour, précédent, « passer », « réessayer ») sont regroupées dans un menu « ⋯ Outils » ; le mode Explorateur conserve l'accès direct à tout.
+- **Manipulation tactile** : les étapes placées dans le bon ordre peuvent être **glissées pour être réordonnées** au doigt ou à la souris (un simple toucher les retire).
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :

@@ -61,6 +61,7 @@ export default function TodayView({ onExplore }: { onExplore: () => void }) {
           <ProgressBar value={plan.length ? Math.round((doneToday / plan.length) * 100) : 0} color={domain?.color} />
           <p className="faint small" style={{ marginTop: 12 }}>Avancez à votre rythme : une notion suffit pour progresser.</p>
           <div className="row" style={{ marginTop: 12, gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn btn-sm btn-primary" onClick={() => navigate('session')}>▣ Session 10 min</button>
             <button className="btn btn-sm" onClick={() => navigate('plan')}>▦ Plan de révision</button>
             <button className="btn btn-sm" onClick={() => navigate('exam')}>◎ Examen blanc</button>
           </div>

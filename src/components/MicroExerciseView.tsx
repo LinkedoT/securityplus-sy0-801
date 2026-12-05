@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { MicroExercise } from '../lib/micro'
 import { Rich } from './ui'
 
-export default function MicroExerciseView({ exercise, onDone }: {
+export default function MicroExerciseView({ exercise, onDone, guided = false }: {
   exercise: MicroExercise
   onDone: () => void
+  guided?: boolean
 }) {
   const [single, setSingle] = useState<number | null>(null)
   const [multi, setMulti] = useState<number[]>([])
@@ -12,6 +13,7 @@ export default function MicroExerciseView({ exercise, onDone }: {
   const [tap, setTap] = useState<string | null>(null)
   const [order, setOrder] = useState<string[]>([])
   const [checked, setChecked] = useState(false)
+  const dragFrom = useRef<number | null>(null)
 
   const reset = () => { setSingle(null); setMulti([]); setMap({}); setTap(null); setOrder([]); setChecked(false) }
 
@@ -54,10 +56,20 @@ export default function MicroExerciseView({ exercise, onDone }: {
 
   const continueBtn = checked && (
     <div className="micro-actions">
-      {!ok && <button className="btn btn-sm" onClick={reset}>↺ Réessayer</button>}
+      {!ok && !guided && <button className="btn btn-sm" onClick={reset}>↺ Réessayer</button>}
       <button className="btn btn-primary" onClick={onDone}>Continuer →</button>
     </div>
   )
+
+  const reorder = (from: number, to: number) => {
+    if (from === to || from < 0) return
+    setOrder((v) => {
+      const next = [...v]
+      const [moved] = next.splice(from, 1)
+      next.splice(to, 0, moved)
+      return next
+    })
+  }
 
   if (exercise.kind === 'tap') {
     return (
@@ -89,10 +101,18 @@ export default function MicroExerciseView({ exercise, onDone }: {
         <h3 className="micro-q">{exercise.question}</h3>
         <div className="order-zone">
           {order.length ? order.map((x, i) => (
-            <button key={x} className={`order-chip placed ${checked ? (x === exercise.answer[i] ? 'correct' : 'wrong') : ''}`} disabled={checked} onClick={() => setOrder((v) => v.filter((y) => y !== x))}>
+            <button
+              key={x}
+              className={`order-chip placed ${checked ? (x === exercise.answer[i] ? 'correct' : 'wrong') : ''}`}
+              disabled={checked}
+              title="Glisser pour réordonner · toucher pour retirer"
+              onPointerDown={() => { dragFrom.current = i }}
+              onPointerUp={() => { if (dragFrom.current !== null && dragFrom.current !== i) reorder(dragFrom.current, i); dragFrom.current = null }}
+              onClick={() => setOrder((v) => v.filter((y) => y !== x))}
+            >
               <span>{i + 1}</span>{x}
             </button>
-          )) : <span className="faint small">Touchez les étapes dans l'ordre ci-dessous.</span>}
+          )) : <span className="faint small">Touchez les étapes dans l'ordre, puis glissez-les pour corriger.</span>}
         </div>
         <div className="order-bank">
           {remaining.map((x) => <button key={x} className="order-chip" disabled={checked} onClick={() => setOrder((v) => [...v, x])}>{x}</button>)}
