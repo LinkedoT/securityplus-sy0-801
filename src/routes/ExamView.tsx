@@ -150,6 +150,7 @@ export default function ExamView() {
         <div><span className="eyebrow">EXAMEN BLANC · SY0-801</span><strong>Question {current + 1}/{questions.length}</strong></div>
         <div className={`exam-clock ${seconds < 300 ? 'low' : ''}`}>⏱ {clock}</div>
         <div className="exam-bar-actions">
+          <button className="help-link" onClick={() => window.dispatchEvent(new Event('sp801:search'))}>🔍 Chercher une info</button>
           <span className="faint small">{answered}/{questions.length} répondues</span>
           <button className="btn btn-sm" onClick={finish}>Terminer l'examen</button>
         </div>

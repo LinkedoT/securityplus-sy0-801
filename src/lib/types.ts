@@ -259,4 +259,6 @@ export interface Progress {
   tutorialDone: boolean
   mode: 'guided' | 'explorer'
   notionState: Record<string, NotionState>
+  chapterState: Record<string, number>
+  chaptersDone: string[]
 }

@@ -37,6 +37,7 @@ import { PHASES } from './lib/learning'
 import ReviewPlanView from './routes/ReviewPlanView'
 import MicroLesson from './routes/MicroLesson'
 import SessionView from './routes/SessionView'
+import ChapterView from './routes/ChapterView'
 
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -67,8 +68,6 @@ function Sidebar({
   onToggle,
   fontIdx,
   onFont,
-  mode,
-  onMode,
 }: {
   segs: string[]
   collapsed: boolean
@@ -77,8 +76,6 @@ function Sidebar({
   onToggle: () => void
   fontIdx: number
   onFont: (index: number) => void
-  mode: 'guided' | 'explorer'
-  onMode: (mode: 'guided' | 'explorer') => void
 }) {
   const { progress } = useProgress()
   const currentObj = segs[0] === 'objective' ? segs[1] : null
@@ -120,21 +117,12 @@ function Sidebar({
         <button
           className={`nav-item ${segs.length === 0 ? 'active' : ''}`}
           onClick={() => go('')}
-          title={mode === 'guided' ? 'Mon parcours du jour' : 'Tableau de bord'}
+          title="Mon parcours du jour"
         >
-          <span className="nav-ico">◆</span><span className="nav-text">{mode === 'guided' ? "Aujourd'hui" : 'Tableau de bord'}</span>
+          <span className="nav-ico">◆</span><span className="nav-text">Aujourd'hui</span>
         </button>
 
-        <div className="nav-label">Mode de navigation</div>
-        <div className="mode-switch">
-          <button className={`mode-btn ${mode === 'guided' ? 'active' : ''}`} onClick={() => onMode('guided')} title="Un chemin simple, une notion à la fois">
-            ◉ Débutant
-          </button>
-          <button className={`mode-btn ${mode === 'explorer' ? 'active' : ''}`} onClick={() => onMode('explorer')} title="Accès libre à toutes les vues">
-            ◇ Explorateur
-          </button>
-        </div>
-        <p className="mode-hint">{mode === 'guided' ? 'Une notion à la fois, guidée par « Continuer ».' : 'Carte, timeline, notions et examen en accès libre.'}</p>
+        <div className="nav-label">Mon parcours</div>
         <button
           className={`nav-item ${segs[0] === 'session' ? 'active' : ''}`}
           onClick={() => go('session')}
@@ -150,135 +138,7 @@ function Sidebar({
           <span className="nav-ico">▦</span><span className="nav-text">Plan de révision</span>
         </button>
 
-        {mode === 'explorer' && <>
-        <div className="nav-label">Programme officiel</div>
 
-        {domains.map((d) => {
-          const isOpen = open.includes(d.id)
-          const dp = domainPercent(d.id, progress)
-          return (
-            <div className="domain-block" key={d.id}>
-              <button className="domain-head" onClick={() => toggle(d.id)} title={`Domaine ${d.id} — ${d.fr}`}>
-                <span className="domain-dot" style={{ background: d.color }} />
-                <span className="domain-name">
-                  {d.id}. {d.short ?? d.fr}
-                  <span className="faint"> · {d.weight}%</span>
-                </span>
-                <span className="domain-weight">{dp}%</span>
-                <span className="faint domain-caret" style={{ fontSize: 10 }}>{isOpen ? '▾' : '▸'}</span>
-              </button>
-              {isOpen && (
-                <div className="obj-list">
-                  {d.objectives.map((id) => {
-                    const o = objectiveById.get(id)
-                    if (!o) return null
-                    const active = currentObj === id
-                    return (
-                      <button
-                        key={id}
-                        className={`obj-item ${active ? 'active' : ''}`}
-                        onClick={() => go(`objective/${id}`)}
-                        title={o.title}
-                      >
-                        <span className="obj-id">{id}</span>
-                        <span className="obj-name">{o.titleFr}</span>
-                        {o.status === 'complete' ? (
-                          <StatusDots
-                            objective={o}
-                            progress={domainPercent(d.id, progress)}
-                          />
-                        ) : (
-                          <span className="faint" style={{ fontSize: 9 }}>○</span>
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          )
-        })}
-
-        <div className="nav-label">Explorer</div>
-        <button
-          className={`nav-item ${segs[0] === 'map' ? 'active' : ''}`}
-          onClick={() => go('map')}
-          title="Carte du programme"
-        >
-          <span className="nav-ico">◈</span><span className="nav-text">Carte du programme</span>
-        </button>
-        <button
-          className={`nav-item ${segs[0] === 'notions' ? 'active' : ''}`}
-          onClick={() => go('notions')}
-          title="Toutes les notions"
-        >
-          <span className="nav-ico">▦</span><span className="nav-text">Toutes les notions</span>
-        </button>
-        <button
-          className={`nav-item ${segs[0] === 'timeline' ? 'active' : ''}`}
-          onClick={() => go('timeline')}
-          title="Parcours vertical"
-        >
-          <span className="nav-ico">╫</span><span className="nav-text">Parcours vertical</span>
-        </button>
-        <button
-          className={`nav-item ${segs[0] === 'favorites' ? 'active' : ''}`}
-          onClick={() => go('favorites')}
-          title="Favoris et historique"
-        >
-          <span className="nav-ico">★</span><span className="nav-text">Favoris et historique</span>
-        </button>
-
-        <div className="nav-label">S'examiner</div>
-        <button
-          className={`nav-item ${segs[0] === 'exam' ? 'active' : ''}`}
-          onClick={() => go('exam')}
-          title="Examen blanc SY0-801"
-        >
-          <span className="nav-ico">◎</span><span className="nav-text">Examen blanc</span>
-        </button>
-        <button
-          className={`nav-item ${segs[0] === 'errors' ? 'active' : ''}`}
-          onClick={() => go('errors')}
-          title="Mes erreurs à revoir"
-        >
-          <span className="nav-ico">!</span><span className="nav-text">Mes erreurs</span>
-        </button>
-
-        <div className="nav-label">Réviser</div>
-        <button
-          className={`nav-item ${segs[0] === 'flashcards' ? 'active' : ''}`}
-          onClick={() => go('flashcards')}
-          title="Flashcards"
-        >
-          <span className="nav-ico">▤</span><span className="nav-text">Flashcards</span>
-          {due > 0 && (
-            <span className="badge info nav-badge" style={{ marginLeft: 'auto' }}>
-              {due}
-            </span>
-          )}
-        </button>
-        <button
-          className={`nav-item ${segs[0] === 'glossary' ? 'active' : ''}`}
-          onClick={() => go('glossary')}
-          title="Glossaire bilingue"
-        >
-          <span className="nav-ico">⌕</span><span className="nav-text">Glossaire bilingue</span>
-        </button>
-        <button
-          className={`nav-item ${segs[0] === 'progress' ? 'active' : ''}`}
-          onClick={() => go('progress')}
-          title="Ma progression"
-        >
-          <span className="nav-ico">◔</span><span className="nav-text">Ma progression</span>
-        </button>
-        </>}
-
-        {mode === 'guided' && (
-          <button className="explore-all" onClick={() => onMode('explorer')} title="Ouvrir toutes les vues">
-            ◇ Explorer tout le programme <span>→</span>
-          </button>
-        )}
 
         <div className="nav-label">Accessibilité</div>
         <div className="font-control">
@@ -370,6 +230,10 @@ function Breadcrumbs({ segs, guided }: { segs: string[]; guided: boolean }) {
   } else if (segs[0] === 'session') {
     items.push({ label: 'Tableau de bord', path: '' })
     items.push({ label: 'Session 10 min' })
+  } else if (segs[0] === 'chapter') {
+    const co = objectiveById.get(segs[1])
+    items.push({ label: 'Tableau de bord', path: '' })
+    items.push({ label: co ? `Chapitre ${co.id}` : 'Chapitre' })
   }
   const hidden = compact && items.length > 2
   const shown = hidden ? items.slice(-2) : items
@@ -411,15 +275,19 @@ function SearchOverlay({
   const actions = [
     { id: 'home', label: 'Aller au tableau de bord', icon: '⌂', run: () => navigate('') },
     { id: 'domains', label: 'Voir les cinq domaines', icon: '◫', run: () => navigate('domains') },
-    { id: 'resume', label: 'Reprendre la dernière notion', icon: '▶', run: () => navigate(progress.lastLocation || '') },
+    { id: 'resume', label: 'Reprendre mon chapitre', icon: '▶', run: () => navigate(`chapter/${progress.lastLocation?.split('/')[1] ?? '1.1'}`) },
     { id: 'cards', label: 'Réviser les flashcards', icon: '▤', run: () => navigate('flashcards') },
     { id: 'progress', label: 'Ouvrir ma progression', icon: '◔', run: () => navigate('progress') },
     { id: 'focus', label: 'Activer le mode focus', icon: '◎', run: onFocus },
+    { id: 'session', label: 'Lancer une session 10 min', icon: '▣', run: () => navigate('session') },
+    { id: 'plan', label: 'Ouvrir mon plan de révision', icon: '▦', run: () => navigate('plan') },
+    { id: 'exam', label: 'Examen blanc SY0-801', icon: '◎', run: () => navigate('exam') },
+    { id: 'errors', label: 'Voir mes erreurs', icon: '!', run: () => navigate('errors') },
     { id: 'theme', label: 'Basculer clair / sombre', icon: '☾', run: onToggleTheme },
   ]
   const shownActions = q.length >= 2
     ? actions.filter((a) => a.label.toLowerCase().includes(q.toLowerCase())).slice(0, 5)
-    : actions.slice(0, 6)
+    : actions.slice(0, 10)
   const total = shownActions.length + results.length
 
   useEffect(() => { inputRef.current?.focus() }, [])
@@ -547,16 +415,12 @@ function Topbar({ segs, onSearch, onMenu, theme, onToggleTheme, fontIdx, onFont 
   )
 }
 
-function Router({ segs, focusMode, onToggleFocus, mode, onExplore }: {
+function Router({ segs, focusMode, onToggleFocus }: {
   segs: string[]
   focusMode: boolean
   onToggleFocus: () => void
-  mode: 'guided' | 'explorer'
-  onExplore: () => void
 }) {
-  if (segs.length === 0) return mode === 'guided'
-    ? <TodayView onExplore={onExplore} />
-    : <Dashboard />
+  if (segs.length === 0) return <TodayView />
   switch (segs[0]) {
     case 'domains':
       return <DomainsView />
@@ -576,6 +440,8 @@ function Router({ segs, focusMode, onToggleFocus, mode, onExplore }: {
       return <ReviewPlanView />
     case 'session':
       return <SessionView />
+    case 'chapter':
+      return <ChapterView objectiveId={segs[1]} />
     case 'domain':
       return <DomainView id={Number(segs[1])} />
     case 'objective':
@@ -614,7 +480,7 @@ function Shell() {
     try { return (localStorage.getItem('sp801-theme') as 'light' | 'dark') || 'dark' } catch { return 'dark' }
   })
   const [fontIdx, setFontIdx] = useState(readFontIndex)
-  const { setLastLocation, progress, importData, mode, setMode } = useProgress()
+  const { setLastLocation, progress, importData } = useProgress()
   const progressRef = useRef(progress)
   progressRef.current = progress
 
@@ -697,6 +563,12 @@ function Shell() {
     return () => window.removeEventListener('sp801:toast', onToast)
   }, [])
 
+  useEffect(() => {
+    const openSearch = () => setSearch(true)
+    window.addEventListener('sp801:search', openSearch)
+    return () => window.removeEventListener('sp801:search', openSearch)
+  }, [])
+
   const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))
 
   return (
@@ -709,8 +581,6 @@ function Shell() {
         onToggle={() => setCollapsed((v) => !v)}
         fontIdx={fontIdx}
         onFont={setFontIdx}
-        mode={mode}
-        onMode={(m) => { setMode(m); if (m === 'explorer' && segs.length === 0) navigate('') }}
       />
       {mobileOpen && <button className="nav-backdrop" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} />}
       <div className="main">
@@ -729,8 +599,6 @@ function Shell() {
               segs={segs}
               focusMode={focusMode}
               onToggleFocus={() => setFocusMode((v) => !v)}
-              mode={mode}
-              onExplore={() => setMode('explorer')}
             />
           </div>
         </div>

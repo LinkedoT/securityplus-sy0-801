@@ -172,6 +172,21 @@ export function buildMicroSteps(notion: Notion): MicroStep[] {
   return steps
 }
 
+/** Découpe une notion en sessions de 4 micro-écrans (2 explications + 2 exercices). */
+export function sessionsFor(notion: Notion, size = 4): MicroStep[][] {
+  const steps = buildMicroSteps(notion)
+  const explain = steps.filter((s) => s.kind === 'explain')
+  const interact = steps.filter((s) => s.kind === 'interact')
+  const flat: MicroStep[] = []
+  for (let i = 0; i < Math.max(explain.length, interact.length); i++) {
+    if (explain[i]) flat.push(explain[i])
+    if (interact[i]) flat.push(interact[i])
+  }
+  const out: MicroStep[][] = []
+  for (let i = 0; i < flat.length; i += size) out.push(flat.slice(i, i + size))
+  return out.length ? out : [flat]
+}
+
 export const MICRO_LABELS = {
   visual: 'Observer le schéma',
   explain: 'Comprendre',

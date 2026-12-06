@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { buildReviewPlan, PLAN_LABELS } from '../lib/reviewPlan'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
-import { toast } from '../lib/toast'
 
 const KIND_ICON = { error: '!', review: '↻', new: '◇' } as const
 
@@ -15,12 +14,8 @@ export default function ReviewPlanView() {
   const remaining = Math.max(0, Math.ceil((new Date(`${plan.examDate}T12:00:00`).getTime() - Date.now()) / 86400000))
 
   const open = (item: typeof plan.days[0]['items'][0]) => {
-    if (!item.notionId) { navigate(`objective/${item.objectiveId}`); return }
-    if (item.kind !== 'new') {
-      markReviewed(item.notionId, item.objectiveId)
-      toast('Notion marquée comme revue. Cycle de révision relancé.')
-    }
-    navigate(`objective/${item.objectiveId}/notion/${item.notionId}`)
+    if (item.kind !== 'new' && item.notionId) markReviewed(item.notionId, item.objectiveId)
+    navigate(`chapter/${item.objectiveId}`)
   }
 
   return (

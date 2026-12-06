@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MicroExercise } from '../lib/micro'
 import { Rich } from './ui'
 
-export default function MicroExerciseView({ exercise, onDone, guided = false }: {
+export default function MicroExerciseView({ exercise, onDone, guided = false, onResult }: {
   exercise: MicroExercise
   onDone: () => void
   guided?: boolean
+  onResult?: (ok: boolean) => void
 }) {
   const [single, setSingle] = useState<number | null>(null)
   const [multi, setMulti] = useState<number[]>([])
@@ -46,6 +47,11 @@ export default function MicroExerciseView({ exercise, onDone, guided = false }: 
     explain = exercise.explain
     if (checked) ok = exercise.pairs.every((p) => map[p.left] === p.right)
   }
+
+  useEffect(() => {
+    if (checked) onResult?.(ok)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checked])
 
   const feedback = checked ? (
     <div className={`visual-feedback ${ok ? 'ok' : 'bad'}`}>

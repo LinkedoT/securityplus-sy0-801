@@ -185,7 +185,10 @@ export default function QuizView({ objectiveId }: { objectiveId: string }) {
           <div className="eyebrow">Objectif {o.id} · Quiz</div>
           <h1 className="page-title" style={{ marginTop: 4 }}>Vérifier ma compréhension</h1>
         </div>
-        <button className="btn btn-sm" onClick={() => navigate(`objective/${o.id}`)}>Quitter</button>
+        <div className="row" style={{ gap: 6 }}>
+          <button className="help-link" onClick={() => window.dispatchEvent(new Event('sp801:search'))}>🔍 Chercher une info</button>
+          <button className="btn btn-sm" onClick={() => navigate(`objective/${o.id}`)}>Quitter</button>
+        </div>
       </div>
 
       <div className="spread small faint" style={{ marginBottom: 6 }}>

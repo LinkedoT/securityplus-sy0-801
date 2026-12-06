@@ -1,19 +1,22 @@
-import { objectiveById, domainById } from '../lib/content'
+import { objectiveById, domainById, objectives } from '../lib/content'
 import { isNotionDone, notionsFor } from '../lib/notions'
 import { phaseOf, progressSentence, weekPlan } from '../lib/learning'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
 import { ProgressBar } from '../components/ui'
 
-export default function TodayView({ onExplore }: { onExplore: () => void }) {
+export default function TodayView() {
   const { progress } = useProgress()
   const sentence = progressSentence(progress)
-  const nextObjective = objectiveById.get(
-    (progress.lastLocation?.split('/')[1]) ?? ''
-  )
-  const nextNotion = nextObjective
-    ? notionsFor(nextObjective.id).find((n) => !isNotionDone(n.id, progress)) ?? notionsFor(nextObjective.id)[0]
+  const lastObjective = objectiveById.get((progress.lastLocation?.split('/')[1]) ?? '')
+  const fromLast = lastObjective
+    ? notionsFor(lastObjective.id).find((n) => !isNotionDone(n.id, progress))
     : undefined
+  const firstUndone = objectives
+    .filter((o) => o.status === 'complete')
+    .flatMap((o) => notionsFor(o.id))
+    .find((n) => !isNotionDone(n.id, progress))
+  const nextNotion = fromLast ?? firstUndone
   const firstObjective = [...progress.recent].map((id) => objectiveById.get(id.split('-')[0])).find(Boolean)
     ?? { id: '1.1', titleFr: 'Concepts et contrôles', domain: 1 }
   const activeObjective = nextNotion ? objectiveById.get(nextNotion.objectiveId) ?? firstObjective : firstObjective as NonNullable<typeof firstObjective>
@@ -43,8 +46,8 @@ export default function TodayView({ onExplore }: { onExplore: () => void }) {
                 if (!saved || saved.step <= 0) return null
                 return <p className="today-resume">↳ Reprise à l'étape {saved.step + 1} · {['Visuel', 'Explication', 'Quiz'][saved.step]}</p>
               })()}
-              <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => navigate(`objective/${nextNotion.objectiveId}/notion/${nextNotion.id}`)}>
-                {progress.notionState[nextNotion.id]?.step ? 'Reprendre →' : 'Continuer →'}
+              <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => navigate(`chapter/${nextNotion.objectiveId}`)}>
+                {progress.chapterState[nextNotion.objectiveId] ? 'Reprendre le chapitre →' : 'Commencer le chapitre →'}
               </button>
             </>
           ) : (
@@ -74,7 +77,7 @@ export default function TodayView({ onExplore }: { onExplore: () => void }) {
           <button
             key={w.notionId}
             className={`today-plan-row ${w.done ? 'done' : ''}`}
-            onClick={() => navigate(`objective/${w.objectiveId}/notion/${w.notionId}`)}
+            onClick={() => navigate(`chapter/${w.objectiveId}`)}
           >
             <span className="mono-sm">{new Date(w.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}</span>
             <span className="today-plan-title">{w.title}</span>
@@ -84,9 +87,6 @@ export default function TodayView({ onExplore }: { onExplore: () => void }) {
         ))}
       </div>
 
-      <button className="btn btn-ghost" style={{ marginTop: 24 }} onClick={onExplore}>
-        Explorer tout le programme (carte, domaines, notions) →
-      </button>
     </div>
   )
 }

@@ -102,6 +102,13 @@ Chaque notion, pour tout le programme, est désormais une suite de micro-écrans
 - **Une seule action évidente par écran** en mode Débutant : les commandes secondaires (favori, vue classique, retour, précédent, « passer », « réessayer ») sont regroupées dans un menu « ⋯ Outils » ; le mode Explorateur conserve l'accès direct à tout.
 - **Manipulation tactile** : les étapes placées dans le bon ordre peuvent être **glissées pour être réordonnées** au doigt ou à la souris (un simple toucher les retire).
 
+## Parcours en chapitres (remplace l'explorateur)
+
+- **Tout le cours est en sessions de 10 minutes** : chaque notion = une session de 4 micro-écrans (2 explications courtes + 2 exercices).
+- **Enchaînement automatique** : on commence par le premier chapitre, on enchaîne les sessions sans décision à prendre, puis on termine par le **QCM du chapitre** (questions officielles, une par écran, correction immédiate et score). Le chapitre suivant s'ouvre ensuite directement.
+- **Mode explorateur masqué** : plus de carte, timeline, deck ni menu de domaines. L'information reste consultable « au cas où » via le bouton **« 🔍 Chercher une info »** présent dans les sessions, les quiz et l'examen blanc — il ouvre la recherche hors ligne (contenu, domaines, session, plan, examen, erreurs).
+- Le menu ne conserve que trois entrées : **Aujourd'hui**, **Session 10 min**, **Plan de révision** — plus la taille de police.
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :
