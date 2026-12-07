@@ -1,5 +1,5 @@
-import { diagramById, quizzes } from './content'
-import type { Notion } from './notions'
+import { diagramById, quizzes, objectives } from './content'
+import { notionsFor, type Notion } from './notions'
 import type { Block, QuizQuestion } from './types'
 
 export type MicroExercise =
@@ -185,6 +185,30 @@ export function sessionsFor(notion: Notion, size = 4): MicroStep[][] {
   const out: MicroStep[][] = []
   for (let i = 0; i < flat.length; i += size) out.push(flat.slice(i, i + size))
   return out.length ? out : [flat]
+}
+
+export interface CourseSession {
+  objectiveId: string
+  notionId: string
+  title: string
+  cards: MicroStep[]
+}
+
+/** Toutes les sessions du programme, dans l'ordre officiel des objectifs. */
+export function allSessions(): CourseSession[] {
+  const out: CourseSession[] = []
+  for (const o of objectives) {
+    if (o.status !== 'complete') continue
+    for (const n of notionsFor(o.id)) {
+      out.push({
+        objectiveId: o.id,
+        notionId: n.id,
+        title: n.title,
+        cards: sessionsFor(n).flat().slice(0, 4),
+      })
+    }
+  }
+  return out
 }
 
 export const MICRO_LABELS = {

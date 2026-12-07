@@ -261,4 +261,5 @@ export interface Progress {
   notionState: Record<string, NotionState>
   chapterState: Record<string, number>
   chaptersDone: string[]
+  sessionCursor: number
 }

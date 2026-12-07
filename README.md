@@ -108,6 +108,7 @@ Chaque notion, pour tout le programme, est désormais une suite de micro-écrans
 - **Enchaînement automatique** : on commence par le premier chapitre, on enchaîne les sessions sans décision à prendre, puis on termine par le **QCM du chapitre** (questions officielles, une par écran, correction immédiate et score). Le chapitre suivant s'ouvre ensuite directement.
 - **Mode explorateur masqué** : plus de carte, timeline, deck ni menu de domaines. L'information reste consultable « au cas où » via le bouton **« 🔍 Chercher une info »** présent dans les sessions, les quiz et l'examen blanc — il ouvre la recherche hors ligne (contenu, domaines, session, plan, examen, erreurs).
 - Le menu ne conserve que trois entrées : **Aujourd'hui**, **Session 10 min**, **Plan de révision** — plus la taille de police.
+- **Curseur de session unique** : les 100 sessions du programme sont numérotées et suivies dans le même compteur, que l'on passe par « Session 10 min » ou par le parcours en chapitres. Une session terminée ouvre automatiquement la suivante ; le chapitre enchaîne ensuite son QCM final, puis le chapitre suivant. La position est sauvegardée et restaurée au lancement.
 
 ## Apprentissage visuel — schéma → explication → quiz
 

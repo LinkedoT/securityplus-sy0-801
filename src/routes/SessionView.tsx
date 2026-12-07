@@ -1,53 +1,46 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BlockView } from '../engines/LessonRenderer'
 import MicroExerciseView from '../components/MicroExerciseView'
-import { buildMicroSteps, type MicroStep } from '../lib/micro'
-import { notionById, notionsFor, isNotionDone } from '../lib/notions'
-import { objectives } from '../lib/content'
-import { buildReviewPlan } from '../lib/reviewPlan'
+import { allSessions } from '../lib/micro'
+import { objectiveById } from '../lib/content'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
 import { ProgressBar } from '../components/ui'
 
 export default function SessionView() {
-  const { progress, ready, markReviewed } = useProgress()
-  const [index, setIndex] = useState(0)
+  const { progress, ready, setSessionCursor } = useProgress()
+  const sessions = useMemo(() => allSessions(), [])
+  const savedRef = useRef(progress.sessionCursor)
+  savedRef.current = progress.sessionCursor
+  const setterRef = useRef(setSessionCursor)
+  setterRef.current = setSessionCursor
+  const [cursor, setCursor] = useState(savedRef.current)
+  const [cardIdx, setCardIdx] = useState(0)
 
-  const target = useMemo(() => {
-    if (!ready) return null
-    const today = buildReviewPlan(progress).days[0].items.find((i) => i.notionId && !isNotionDone(i.notionId, progress))
-    if (today?.notionId) return { notion: notionById(today.notionId), review: today.kind !== 'new' }
-    const all = objectives.filter((o) => o.status === 'complete').flatMap((o) => notionsFor(o.id))
-    return { notion: all.find((n) => !isNotionDone(n.id, progress)), review: false }
-  }, [ready, progress])
+  useEffect(() => {
+    if (!ready) return
+    setCursor(savedRef.current)
+    setCardIdx(0)
+  }, [ready])
 
-  const cards: MicroStep[] = useMemo(() => {
-    if (!target?.notion) return []
-    const steps = buildMicroSteps(target.notion)
-    const explain = steps.filter((s) => s.kind === 'explain')
-    const interact = steps.filter((s) => s.kind === 'interact')
-    const out: MicroStep[] = []
-    for (let i = 0; i < 2; i++) {
-      if (explain[i]) out.push(explain[i])
-      if (interact[i]) out.push(interact[i])
-    }
-    return out
-  }, [target])
+  useEffect(() => {
+    if (!ready) return
+    setterRef.current(cursor)
+  }, [cursor, ready])
 
-  useEffect(() => { setIndex(0) }, [target?.notion?.id])
+  useEffect(() => { setCardIdx(0) }, [cursor])
 
-  if (!ready || !target?.notion) {
-    return <div className="content-inner"><h1 className="page-title">Session éclair</h1><p className="faint">Chargement…</p></div>
-  }
-  if (!cards.length) return <div className="content-inner"><h1 className="page-title">Session éclair</h1><p className="faint">Aucune notion disponible.</p></div>
+  if (!ready) return <div className="content-inner"><h1 className="page-title">Session 10 minutes</h1><p className="faint">Chargement…</p></div>
 
-  const notion = target.notion
-  const finished = index >= cards.length
-  const step = cards[Math.min(index, cards.length - 1)]
+  const current = sessions[cursor]
+  const finishedAll = !current
+  const objective = current ? objectiveById.get(current.objectiveId) : undefined
+  const card = current?.cards[cardIdx]
+  const sessionEnded = current ? cardIdx >= current.cards.length : false
 
-  const end = () => {
-    if (target.review) markReviewed(notion.id, notion.objectiveId)
-    navigate('')
+  const nextSession = () => {
+    if (cursor + 1 < sessions.length) setCursor(cursor + 1)
+    else setCursor(sessions.length)
   }
 
   return (
@@ -55,36 +48,68 @@ export default function SessionView() {
       <div className="session-head">
         <div className="spread small">
           <button className="crumb-link" onClick={() => navigate('')}>← Quitter la session</button>
-          <span className="mono-sm">{notion.objectiveId}</span>
+          <span className="mono-sm">{current ? `Chapitre ${current.objectiveId}` : 'Fin du parcours'}</span>
         </div>
         <h1 className="page-title" style={{ marginTop: 8, fontSize: 22 }}>Session 10 minutes</h1>
-        <p className="faint small">2 explications courtes · 2 exercices · une seule action par écran.</p>
-        <ProgressBar value={Math.round((Math.min(index, cards.length) / cards.length) * 100)} />
+        <p className="faint small">
+          {finishedAll ? 'Toutes les sessions du programme sont terminées.' : `${current.title} · 2 explications courtes · 2 exercices · une seule action par écran.`}
+        </p>
+        <div className="spread faint small" style={{ marginTop: 8 }}>
+          <span>Session {Math.min(cursor + 1, sessions.length)}/{sessions.length}</span>
+          <span>{current ? `Micro-étape ${Math.min(cardIdx + 1, current.cards.length)}/${current.cards.length}` : 'Terminé'}</span>
+        </div>
+        <ProgressBar value={Math.round((Math.min(cursor, sessions.length) / Math.max(1, sessions.length)) * 100)} />
       </div>
 
-      {!finished && step.kind === 'explain' && (
-        <div className="micro-card fade-in" key={step.id}>
-          <div className="micro-kicker">Comprendre · {notion.title}</div>
-          <div className="lesson-body micro-body">
-            {step.blocks.map((b, i) => <BlockView key={i} block={b} />)}
-          </div>
-          <div className="micro-actions"><button className="btn btn-primary" onClick={() => setIndex(index + 1)}>Exercice →</button></div>
+      {!finishedAll && !sessionEnded && card?.kind === 'explain' && (
+        <div className="micro-card fade-in" key={`${cursor}-${cardIdx}`}>
+          <div className="micro-kicker">Comprendre · {current!.title}</div>
+          <div className="lesson-body micro-body">{card.blocks.map((b, i) => <BlockView key={i} block={b} />)}</div>
+          <div className="micro-actions"><button className="btn btn-primary" onClick={() => setCardIdx(cardIdx + 1)}>Exercice →</button></div>
         </div>
       )}
 
-      {!finished && step.kind === 'interact' && (
-        <div className="micro-card fade-in" key={step.id}>
-          <MicroExerciseView exercise={step.exercise} guided onDone={() => setIndex(index + 1)} />
+      {!finishedAll && !sessionEnded && card?.kind === 'interact' && (
+        <div className="micro-card fade-in" key={`${cursor}-${cardIdx}`}>
+          <MicroExerciseView
+            exercise={card.exercise}
+            guided
+            onDone={() => setCardIdx(cardIdx + 1)}
+          />
         </div>
       )}
 
-      {finished && (
+      {!finishedAll && sessionEnded && (
         <div className="micro-card micro-end fade-in">
           <div className="micro-kicker">Session terminée</div>
-          <h2>{cards.filter((c) => c.kind === 'interact').length} exercices réalisés.</h2>
-          <p className="faint small">Prochaine étape : continuer votre parcours.</p>
-          <div className="micro-actions"><button className="btn btn-primary" onClick={end}>Retour à mon parcours →</button></div>
+          <h2>{current!.title}</h2>
+          <p className="faint small">
+            {cursor + 1 < sessions.length
+              ? `Session suivante : ${sessions[cursor + 1].title} (chapitre ${sessions[cursor + 1].objectiveId}).`
+              : 'C’était la dernière session du programme.'}
+          </p>
+          <div className="micro-actions">
+            <button className="btn btn-primary" onClick={nextSession}>
+              {cursor + 1 < sessions.length ? 'Session suivante →' : 'Terminer le parcours →'}
+            </button>
+          </div>
         </div>
+      )}
+
+      {finishedAll && (
+        <div className="micro-card micro-end fade-in">
+          <div className="micro-kicker">Parcours terminé</div>
+          <h2>Vous avez suivi les {sessions.length} sessions du programme.</h2>
+          <p className="faint small">Vous pouvez passer l'examen blanc ou relancer le parcours.</p>
+          <div className="micro-actions">
+            <button className="btn btn-primary" onClick={() => navigate('exam')}>◎ Examen blanc →</button>
+            <button className="btn" onClick={() => setCursor(0)}>↺ Recommencer</button>
+          </div>
+        </div>
+      )}
+
+      {objective && !finishedAll && (
+        <button className="help-link" onClick={() => window.dispatchEvent(new Event('sp801:search'))}>🔍 Chercher une info si vous bloquez</button>
       )}
     </div>
   )

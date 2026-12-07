@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BlockView } from '../engines/LessonRenderer'
 import MicroExerciseView from '../components/MicroExerciseView'
-import { sessionsFor } from '../lib/micro'
-import { notionsFor } from '../lib/notions'
+import { allSessions } from '../lib/micro'
 import { objectiveById, domainById, quizzes, objectives } from '../lib/content'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
@@ -11,23 +10,23 @@ import { ProgressBar } from '../components/ui'
 type Phase = 'session' | 'quiz' | 'done'
 
 export default function ChapterView({ objectiveId }: { objectiveId: string }) {
-  const { progress, ready, setChapterState, completeNotion, completeChapter } = useProgress()
+  const { progress, ready, setSessionCursor, completeNotion, completeChapter } = useProgress()
   const o = objectiveById.get(objectiveId)
   const domain = o ? domainById.get(o.domain) : undefined
-  const notions = useMemo(() => notionsFor(objectiveId), [objectiveId])
-  const sessions = useMemo(() => notions.map((n) => sessionsFor(n).flat().slice(0, 4)), [notions])
+  const all = useMemo(() => allSessions(), [])
+  const sessions = useMemo(() => all.filter((s) => s.objectiveId === objectiveId), [all, objectiveId])
+  const chapterStart = useMemo(() => all.findIndex((s) => s.objectiveId === objectiveId), [all, objectiveId])
   const questions = useMemo(() => quizzes.find((q) => q.objective === objectiveId)?.questions ?? [], [objectiveId])
   const nextObjective = useMemo(() => {
     const i = objectives.findIndex((x) => x.id === objectiveId)
     return objectives[i + 1]
   }, [objectiveId])
 
-  const saved = progress.chapterState[objectiveId]
-  const savedRef = useRef(saved)
-  savedRef.current = saved
-  const setterRef = useRef(setChapterState)
-  setterRef.current = setChapterState
-  const [notionIdx, setNotionIdx] = useState(savedRef.current ?? 0)
+  const savedRef = useRef(progress.sessionCursor)
+  savedRef.current = progress.sessionCursor
+  const setterRef = useRef(setSessionCursor)
+  setterRef.current = setSessionCursor
+  const [cursor, setCursor] = useState(savedRef.current)
   const [cardIdx, setCardIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('session')
   const [qIdx, setQIdx] = useState(0)
@@ -35,36 +34,45 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
 
   useEffect(() => {
     if (!ready) return
-    setNotionIdx(savedRef.current ?? 0)
+    const start = chapterStart < 0 ? 0 : chapterStart
+    const end = start + Math.max(0, sessions.length - 1)
+    setCursor(Math.min(Math.max(savedRef.current, start), end))
     setCardIdx(0)
-  }, [objectiveId, ready])
+  }, [objectiveId, ready, chapterStart, sessions.length])
 
   useEffect(() => {
     if (!ready) return
-    setterRef.current(objectiveId, notionIdx)
-  }, [objectiveId, notionIdx, ready])
+    setterRef.current(cursor)
+  }, [cursor, ready])
 
   if (!o) {
     return <div className="content-inner"><h1 className="page-title">Chapitre introuvable</h1><button className="btn" onClick={() => navigate('')}>Retour</button></div>
   }
 
-  const cards = sessions[notionIdx] ?? []
-  const notion = notions[notionIdx]
+  const notionIdx = Math.max(0, Math.min(cursor - chapterStart, sessions.length - 1))
+  const current = sessions[notionIdx]
+  const cards = current?.cards ?? []
+  const notionId = current?.notionId
   const card = cards[cardIdx]
   const question = questions[qIdx]
-  const total = notions.length
+  const total = sessions.length
+  const chapterEnd = chapterStart + Math.max(0, total - 1)
 
   const finishSession = () => setCardIdx(cards.length)
 
   const nextSession = () => {
-    if (!notion) { setPhase('quiz'); return }
-    completeNotion(objectiveId, notion.id)
-    if (notionIdx + 1 >= total) setPhase('quiz')
-    else { setNotionIdx(notionIdx + 1); setCardIdx(0) }
+    if (!notionId) { setPhase('quiz'); return }
+    completeNotion(objectiveId, notionId)
+    if (cursor >= chapterEnd) setPhase('quiz')
+    else { setCursor(cursor + 1); setCardIdx(0) }
   }
 
   const finishQuiz = () => {
     completeChapter(objectiveId)
+    if (nextObjective) {
+      const nextStart = all.findIndex((s) => s.objectiveId === nextObjective.id)
+      if (nextStart >= 0) setCursor(nextStart)
+    }
     setPhase('done')
   }
 
@@ -82,7 +90,7 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
         {phase === 'session' && (
           <>
             <div className="spread faint small" style={{ marginTop: 8 }}>
-              <span>Session {notionIdx + 1}/{total} · {notion?.title}</span>
+              <span>Session {notionIdx + 1}/{total} · {current?.title}</span>
               <span>Micro-étape {cardIdx + 1}/{cards.length}</span>
             </div>
             <ProgressBar value={Math.round(((notionIdx + (cardIdx + 1) / Math.max(1, cards.length)) / Math.max(1, total)) * 100)} color={domain?.color} />
@@ -121,7 +129,7 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
       {phase === 'session' && cardIdx >= cards.length && (
         <div className="micro-card micro-end fade-in">
           <div className="micro-kicker">Session terminée</div>
-          <h2>{notion?.title}</h2>
+          <h2>{current?.title}</h2>
           <p className="faint small">{cards.filter((c) => c.kind === 'interact').length} exercices réalisés dans cette session.</p>
           <div className="micro-actions">
             <button className="btn btn-primary" onClick={nextSession}>
@@ -154,7 +162,7 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
           <p className="faint small">Le prochain chapitre commence quand vous êtes prêt.</p>
           <div className="micro-actions">
             {nextObjective && (
-              <button className="btn btn-primary" onClick={() => { setChapterState(objectiveId, 0); navigate(`chapter/${nextObjective.id}`) }}>
+              <button className="btn btn-primary" onClick={() => navigate(`chapter/${nextObjective.id}`)}>
                 Chapitre suivant →
               </button>
             )}

@@ -34,6 +34,7 @@ export function emptyProgress(): Progress {
     notionState: {},
     chapterState: {},
     chaptersDone: [],
+    sessionCursor: 0,
   }
 }
 
@@ -78,6 +79,7 @@ interface ProgressApi {
   markReviewed: (notionId: string, objectiveId: string) => void
   setChapterState: (objectiveId: string, session: number) => void
   completeChapter: (objectiveId: string) => void
+  setSessionCursor: (index: number) => void
   gradeCard: (cardId: string, grade: 'again' | 'hard' | 'good') => void
   setLastLocation: (loc: string) => void
   setDailyGoal: (n: number) => void
@@ -130,6 +132,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       merged.notionState = base.notionState && typeof base.notionState === 'object' ? base.notionState : {}
       merged.chapterState = base.chapterState && typeof base.chapterState === 'object' ? base.chapterState : {}
       merged.chaptersDone = Array.isArray(base.chaptersDone) ? base.chaptersDone : []
+      merged.sessionCursor = Number.isInteger(base.sessionCursor) ? base.sessionCursor : 0
       if (!merged.days.includes(today())) merged.days.push(today())
       setProgress(merged)
       loaded.current = true
@@ -277,6 +280,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         if (!p.chaptersDone.includes(objectiveId)) p.chaptersDone.push(objectiveId)
         logActivity(p, 'quiz', objectiveId, undefined, 100)
       }),
+      setSessionCursor: (index) => mutate((p) => {
+        p.sessionCursor = Math.max(0, Math.min(1000, index))
+      }),
       resetNotions: (objectiveId) =>
         mutate((p) => {
           const o = ensureObjective(p, objectiveId)
@@ -336,6 +342,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         merged.notionState = data.notionState && typeof data.notionState === 'object' ? data.notionState : {}
         merged.chapterState = data.chapterState && typeof data.chapterState === 'object' ? data.chapterState : {}
         merged.chaptersDone = Array.isArray(data.chaptersDone) ? data.chaptersDone : []
+        merged.sessionCursor = Number.isInteger(data.sessionCursor) ? data.sessionCursor : 0
         setProgress(merged)
       },
     }),

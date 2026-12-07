@@ -47,7 +47,7 @@ export default function TodayView() {
                 return <p className="today-resume">↳ Reprise à l'étape {saved.step + 1} · {['Visuel', 'Explication', 'Quiz'][saved.step]}</p>
               })()}
               <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => navigate(`chapter/${nextNotion.objectiveId}`)}>
-                {progress.chapterState[nextNotion.objectiveId] ? 'Reprendre le chapitre →' : 'Commencer le chapitre →'}
+                {progress.sessionCursor > 0 ? 'Reprendre le parcours →' : 'Commencer le chapitre →'}
               </button>
             </>
           ) : (
