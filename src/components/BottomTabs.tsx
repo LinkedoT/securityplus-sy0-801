@@ -5,9 +5,8 @@ export default function BottomTabs({ onSearch }: { onSearch: () => void }) {
   const root = segs[0] ?? ''
   const tabs = [
     { id: 'home', label: 'Accueil', icon: '⌂', active: root === '', action: () => navigate('') },
-    { id: 'domains', label: 'Domaines', icon: '◫', active: root === 'domains' || root === 'domain', action: () => navigate('domains') },
+    { id: 'session', label: 'Session', icon: '▣', active: root === 'session' || root === 'chapter', action: () => navigate('session') },
     { id: 'search', label: 'Recherche', icon: '⌕', active: false, action: onSearch },
-    { id: 'progress', label: 'Progression', icon: '◔', active: root === 'progress', action: () => navigate('progress') },
   ]
   return (
     <nav className="bottom-tabs" aria-label="Navigation principale">

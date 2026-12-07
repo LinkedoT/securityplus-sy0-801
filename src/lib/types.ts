@@ -247,7 +247,7 @@ export interface Progress {
   objectives: Record<string, ObjectiveProgress>
   srs: Record<string, ProgressCard>
   sessions: { date: string; minutes: number }[]
-  settings: { dailyGoal: number; lang: string; examDate?: string; pace?: 'gentle' | 'regular' | 'intense' }
+  settings: { dailyGoal: number; lang: string; examDate?: string; pace?: 'gentle' | 'regular' | 'intense'; sessionLength?: 5 | 10 | 15 }
   lastLocation?: string
   days: string[]
   history: Activity[]

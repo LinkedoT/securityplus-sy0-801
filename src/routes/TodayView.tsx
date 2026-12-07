@@ -1,92 +1,107 @@
-import { objectiveById, domainById, objectives } from '../lib/content'
-import { isNotionDone, notionsFor } from '../lib/notions'
-import { phaseOf, progressSentence, weekPlan } from '../lib/learning'
+import { useMemo } from 'react'
+import { buildSessionQueue, sessionLength } from '../lib/micro'
+import { objectiveById } from '../lib/content'
+import { progressSentence, weekPlan } from '../lib/learning'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
 import { ProgressBar } from '../components/ui'
 
 export default function TodayView() {
-  const { progress } = useProgress()
-  const sentence = progressSentence(progress)
-  const lastObjective = objectiveById.get((progress.lastLocation?.split('/')[1]) ?? '')
-  const fromLast = lastObjective
-    ? notionsFor(lastObjective.id).find((n) => !isNotionDone(n.id, progress))
-    : undefined
-  const firstUndone = objectives
-    .filter((o) => o.status === 'complete')
-    .flatMap((o) => notionsFor(o.id))
-    .find((n) => !isNotionDone(n.id, progress))
-  const nextNotion = fromLast ?? firstUndone
-  const firstObjective = [...progress.recent].map((id) => objectiveById.get(id.split('-')[0])).find(Boolean)
-    ?? { id: '1.1', titleFr: 'Concepts et contrôles', domain: 1 }
-  const activeObjective = nextNotion ? objectiveById.get(nextNotion.objectiveId) ?? firstObjective : firstObjective as NonNullable<typeof firstObjective>
-  const domain = domainById.get(activeObjective.domain)
+  const { progress, setSessionLength } = useProgress()
+  const queue = useMemo(() => buildSessionQueue(progress), [progress])
+  const saved = queue[Math.min(progress.sessionCursor, queue.length - 1)]
+  const next = queue[Math.min(progress.sessionCursor + 1, queue.length - 1)]
+  const objective = saved ? objectiveById.get(saved.objectiveId) : undefined
+  const done = Math.min(progress.sessionCursor, queue.length)
+  const pct = Math.round((done / Math.max(1, queue.length)) * 100)
+  const dueReviews = progress.errors.length
+  const examDate = progress.settings.examDate
+  const daysLeft = examDate ? Math.max(0, Math.ceil((new Date(`${examDate}T12:00:00`).getTime() - Date.now()) / 86400000)) : null
   const plan = weekPlan(progress)
-  const doneToday = plan.filter((w) => w.done).length
+
+  const history = useMemo(() => {
+    const byDay = new Map<string, number>()
+    for (const a of progress.history) {
+      const d = a.date.slice(0, 10)
+      byDay.set(d, (byDay.get(d) ?? 0) + 1)
+    }
+    return [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7)
+  }, [progress.history])
 
   return (
     <div className="content-inner today-screen">
-      <div className="eyebrow">VOTRE PARCOURS · ÉTAPE {phaseOf(activeObjective.domain).id}/3 · {phaseOf(activeObjective.domain).name}</div>
-      <h1 className="page-title" style={{ marginTop: 8 }}>Aujourd'hui</h1>
-      <p className="page-sub">{sentence}</p>
+      <div className="hero-session">
+        <div className="eyebrow">REPRENEZ LÀ OÙ VOUS VOUS ÊTES ARRÊTÉ</div>
+        <h1>Votre session de 10 minutes</h1>
+        {saved ? (
+          <>
+            <div className="hero-chapter">Chapitre {saved.objectiveId} · {objective?.titleFr ?? saved.title}</div>
+            <div className="hero-title">{saved.title}</div>
+            <div className="hero-meta">
+              <span>{saved.type === 'review' ? 'Session de révision' : 'Session de cours'}</span>
+              <span>·</span>
+              <span>{saved.cards.length} micro-étapes</span>
+              <span>·</span>
+              <span>Session {progress.sessionCursor + 1}/{queue.length}</span>
+            </div>
+            <button className="hero-cta" onClick={() => navigate('session')}>▶ Reprendre ma session</button>
+            <button className="hero-secondary" onClick={() => navigate(`chapter/${saved.objectiveId}`)}>
+              Ou continuer le chapitre {saved.objectiveId} →
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="hero-title">Toutes les sessions sont terminées.</div>
+            <button className="hero-cta" onClick={() => navigate('exam')}>◎ Passer l'examen blanc</button>
+          </>
+        )}
+      </div>
 
-      <div className="today-grid">
-        <section className="card today-main">
-          <div className="eyebrow" style={{ color: domain?.color }}>À FAIRE MAINTENANT</div>
-          {nextNotion ? (
-            <>
-              <div className="today-preview" style={{ ['--dc' as any]: domain?.color }}>
-                <span>{nextNotion.visual.type === 'diagram' ? '◇' : '▶'}</span>
-                <small>{nextNotion.visual.type === 'diagram' ? 'Schéma interactif' : 'Simulation'}</small>
-              </div>
-              <h2 style={{ fontSize: 18, margin: '14px 0 6px' }}>{nextNotion.title}</h2>
-              <p className="faint small">Objectif {nextNotion.objectiveId} · {activeObjective.titleFr}</p>
-              {(() => {
-                const saved = progress.notionState[nextNotion.id]
-                if (!saved || saved.step <= 0) return null
-                return <p className="today-resume">↳ Reprise à l'étape {saved.step + 1} · {['Visuel', 'Explication', 'Quiz'][saved.step]}</p>
-              })()}
-              <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => navigate(`chapter/${nextNotion.objectiveId}`)}>
-                {progress.sessionCursor > 0 ? 'Reprendre le parcours →' : 'Commencer le chapitre →'}
-              </button>
-            </>
-          ) : (
-            <>
-              <h2 style={{ fontSize: 18, margin: '14px 0 6px' }}>Tout est terminé</h2>
-              <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => navigate('exam')}>Passer l'examen blanc →</button>
-            </>
-          )}
-        </section>
-
-        <section className="card today-progress">
-          <div className="eyebrow">PROGRESSION DU JOUR</div>
-          <div className="today-stat">{doneToday}<span>/ {plan.length} notions de la semaine</span></div>
-          <ProgressBar value={plan.length ? Math.round((doneToday / plan.length) * 100) : 0} color={domain?.color} />
-          <p className="faint small" style={{ marginTop: 12 }}>Avancez à votre rythme : une notion suffit pour progresser.</p>
-          <div className="row" style={{ marginTop: 12, gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-sm btn-primary" onClick={() => navigate('session')}>▣ Session 10 min</button>
-            <button className="btn btn-sm" onClick={() => navigate('plan')}>▦ Plan de révision</button>
-            <button className="btn btn-sm" onClick={() => navigate('exam')}>◎ Examen blanc</button>
+      <div className="today-strip">
+        <div className="card">
+          <span className="stat-label">Progression du parcours</span>
+          <strong>{pct}%</strong>
+          <ProgressBar value={pct} />
+          <small className="faint">{done} sessions sur {queue.length}</small>
+        </div>
+        <div className="card">
+          <span className="stat-label">Rendez-vous</span>
+          <strong>{daysLeft !== null ? `J-${daysLeft}` : 'À planifier'}</strong>
+          <small className="faint">{examDate ? `Examen le ${new Date(`${examDate}T12:00:00`).toLocaleDateString('fr-FR')}` : 'Fixez votre date d’examen'}</small>
+          {dueReviews > 0 && <small className="today-due">↻ {dueReviews} révision{dueReviews > 1 ? 's' : ''} prête{dueReviews > 1 ? 's' : ''}</small>}
+        </div>
+        <div className="card">
+          <span className="stat-label">Durée d'une session</span>
+          <div className="length-picker">
+            {([5, 10, 15] as const).map((n) => (
+              <button key={n} className={sessionLength(progress) === n ? 'active' : ''} onClick={() => setSessionLength(n)}>{n} min</button>
+            ))}
           </div>
-        </section>
+          <small className="faint">La file s'adapte immédiatement.</small>
+        </div>
       </div>
 
-      <div className="section-title" style={{ marginTop: 26, marginBottom: 10 }}>Objectif de la semaine</div>
-      <div className="today-plan">
-        {plan.map((w) => (
-          <button
-            key={w.notionId}
-            className={`today-plan-row ${w.done ? 'done' : ''}`}
-            onClick={() => navigate(`chapter/${w.objectiveId}`)}
-          >
-            <span className="mono-sm">{new Date(w.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}</span>
-            <span className="today-plan-title">{w.title}</span>
-            <span className="faint small">{w.objectiveId}</span>
-            <span className="today-plan-check">{w.done ? '✓' : '→'}</span>
-          </button>
-        ))}
+      <p className="faint small today-sentence">{progressSentence(progress)} {plan.length ? `Objectif de la semaine : ${plan.filter((p) => p.done).length}/${plan.length} notions.` : ''}</p>
+
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button className="btn btn-sm" onClick={() => navigate('session')}>▣ Session 10 min</button>
+        <button className="btn btn-sm" onClick={() => navigate('plan')}>▦ Plan de révision</button>
+        <button className="btn btn-sm" onClick={() => navigate('exam')}>◎ Examen blanc</button>
+        {next && <span className="faint small">À suivre : {next.title}</span>}
       </div>
 
+      {history.length > 0 && (
+        <div className="today-history">
+          <div className="section-title" style={{ margin: '22px 0 8px' }}>Votre activité</div>
+          {history.map(([date, count]) => (
+            <div className="history-row" key={date}>
+              <span className="mono-sm">{new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+              <span>{count} activité{count > 1 ? 's' : ''}</span>
+            </div>
+          ))}
+          <p className="faint small">Aucun record, aucune série — simplement le chemin parcouru.</p>
+        </div>
+      )}
     </div>
   )
 }

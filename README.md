@@ -110,6 +110,21 @@ Chaque notion, pour tout le programme, est désormais une suite de micro-écrans
 - Le menu ne conserve que trois entrées : **Aujourd'hui**, **Session 10 min**, **Plan de révision** — plus la taille de police.
 - **Curseur de session unique** : les 100 sessions du programme sont numérotées et suivies dans le même compteur, que l'on passe par « Session 10 min » ou par le parcours en chapitres. Une session terminée ouvre automatiquement la suivante ; le chapitre enchaîne ensuite son QCM final, puis le chapitre suivant. La position est sauvegardée et restaurée au lancement.
 
+## Refonte « session first »
+
+- **Ouverture = une seule action** : l'accueil affiche directement « ▶ Reprendre ma session », la session courante, sa position dans la file et la suivante.
+- **Lecteur plein écran** : en session, plus de barre supérieure, de menu ni d'onglets — uniquement la carte et une action.
+- **Transition automatique** : écran de fin de session avec la session suivante et un compte à rebours de 5 secondes (bouton pour passer immédiatement).
+- **File visible** : « Session x/N · Chapitre y · Suite : … » en permanence.
+- **Sessions de révision intégrées** : les erreurs de quiz/examen deviennent des sessions du même format, ajoutées à la file après les sessions de cours.
+- **Rendez-vous local** : date d'examen, jours restants et révisions prêtes affichés à l'ouverture, sans notification système.
+- **Durée adaptable** : 5 / 10 / 15 minutes ; le nombre de micro-étapes par session s'ajuste et la file se recalcule.
+- **Rotation des formats** : la session alterne QCM, choix multiple, appariement, zone à toucher et remise en ordre.
+- **Aide sans quitter la session** : « Chercher une info » ouvre un tiroir coulissant par-dessus la carte ; la réponse en cours reste intacte. Glisser depuis le bord gauche ouvre le même tiroir.
+- **Feuille de chapitre imprimable** : après le QCM final, bouton « Imprimer ma fiche » (notions, vocabulaire, référence `SY0-801 §X.Y`), impression A4 hors ligne.
+- **Historique sobre** : activités par date, sans série ni record.
+- **Navigation à trois gestes** : glisser = étape suivante, bord gauche = recherche, un seul bouton = action. Trois onglets en bas (Accueil, Session, Recherche).
+
 ## Apprentissage visuel — schéma → explication → quiz
 
 Aucune gamification : pas de XP, niveaux, badges, mascotte, sons ni récompenses. Chaque notion est une petite leçon autonome en trois étapes :

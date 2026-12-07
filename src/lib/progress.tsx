@@ -80,6 +80,7 @@ interface ProgressApi {
   setChapterState: (objectiveId: string, session: number) => void
   completeChapter: (objectiveId: string) => void
   setSessionCursor: (index: number) => void
+  setSessionLength: (n: 5 | 10 | 15) => void
   gradeCard: (cardId: string, grade: 'again' | 'hard' | 'good') => void
   setLastLocation: (loc: string) => void
   setDailyGoal: (n: number) => void
@@ -282,6 +283,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       }),
       setSessionCursor: (index) => mutate((p) => {
         p.sessionCursor = Math.max(0, Math.min(1000, index))
+      }),
+      setSessionLength: (n) => mutate((p) => {
+        p.settings.sessionLength = n === 5 || n === 15 ? n : 10
       }),
       resetNotions: (objectiveId) =>
         mutate((p) => {

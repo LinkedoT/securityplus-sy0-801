@@ -572,7 +572,7 @@ function Shell() {
   const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))
 
   return (
-    <div className={`app ${focusMode ? 'focus-mode' : ''}`}>
+    <div className={`app ${focusMode ? 'focus-mode' : ''} ${segs[0] === 'session' ? 'session-immersive' : ''}`}>
       <Sidebar
         segs={segs}
         collapsed={collapsed}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BlockView } from '../engines/LessonRenderer'
 import MicroExerciseView from '../components/MicroExerciseView'
-import { allSessions } from '../lib/micro'
+import { buildSessionQueue } from '../lib/micro'
 import { objectiveById, domainById, quizzes, objectives } from '../lib/content'
 import { useProgress } from '../lib/progress'
 import { navigate } from '../lib/router'
@@ -13,9 +13,9 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
   const { progress, ready, setSessionCursor, completeNotion, completeChapter } = useProgress()
   const o = objectiveById.get(objectiveId)
   const domain = o ? domainById.get(o.domain) : undefined
-  const all = useMemo(() => allSessions(), [])
-  const sessions = useMemo(() => all.filter((s) => s.objectiveId === objectiveId), [all, objectiveId])
-  const chapterStart = useMemo(() => all.findIndex((s) => s.objectiveId === objectiveId), [all, objectiveId])
+  const all = useMemo(() => buildSessionQueue(progress), [progress])
+  const sessions = useMemo(() => all.filter((s) => s.objectiveId === objectiveId && s.type === 'course'), [all, objectiveId])
+  const chapterStart = useMemo(() => all.findIndex((s) => s.objectiveId === objectiveId && s.type === 'course'), [all, objectiveId])
   const questions = useMemo(() => quizzes.find((q) => q.objective === objectiveId)?.questions ?? [], [objectiveId])
   const nextObjective = useMemo(() => {
     const i = objectives.findIndex((x) => x.id === objectiveId)
@@ -31,6 +31,7 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
   const [phase, setPhase] = useState<Phase>('session')
   const [qIdx, setQIdx] = useState(0)
   const [score, setScore] = useState(0)
+  const [countdown, setCountdown] = useState(5)
 
   useEffect(() => {
     if (!ready) return
@@ -44,10 +45,6 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
     if (!ready) return
     setterRef.current(cursor)
   }, [cursor, ready])
-
-  if (!o) {
-    return <div className="content-inner"><h1 className="page-title">Chapitre introuvable</h1><button className="btn" onClick={() => navigate('')}>Retour</button></div>
-  }
 
   const notionIdx = Math.max(0, Math.min(cursor - chapterStart, sessions.length - 1))
   const current = sessions[notionIdx]
@@ -67,10 +64,31 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
     else { setCursor(cursor + 1); setCardIdx(0) }
   }
 
+  const sessionEnded = phase === 'session' && cardIdx >= cards.length
+  const advanceRef = useRef(() => {})
+  advanceRef.current = () => {
+    if (cursor >= chapterEnd) setPhase('quiz')
+    else { setCursor(cursor + 1); setCardIdx(0) }
+  }
+  useEffect(() => {
+    if (!sessionEnded) return
+    setCountdown(5)
+    const t = window.setInterval(() => setCountdown((c) => {
+      if (c <= 1) { window.clearInterval(t); advanceRef.current(); return 0 }
+      return c - 1
+    }), 1000)
+    return () => window.clearInterval(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionEnded, cursor])
+
+  if (!o) {
+    return <div className="content-inner"><h1 className="page-title">Chapitre introuvable</h1><button className="btn" onClick={() => navigate('')}>Retour</button></div>
+  }
+
   const finishQuiz = () => {
     completeChapter(objectiveId)
     if (nextObjective) {
-      const nextStart = all.findIndex((s) => s.objectiveId === nextObjective.id)
+      const nextStart = all.findIndex((s) => s.objectiveId === nextObjective.id && s.type === 'course')
       if (nextStart >= 0) setCursor(nextStart)
     }
     setPhase('done')
@@ -131,6 +149,7 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
           <div className="micro-kicker">Session terminée</div>
           <h2>{current?.title}</h2>
           <p className="faint small">{cards.filter((c) => c.kind === 'interact').length} exercices réalisés dans cette session.</p>
+          <p className="session-countdown">Session suivante dans {countdown} s</p>
           <div className="micro-actions">
             <button className="btn btn-primary" onClick={nextSession}>
               {notionIdx + 1 >= total ? 'Passer au QCM final →' : 'Session suivante →'}
@@ -166,7 +185,28 @@ export default function ChapterView({ objectiveId }: { objectiveId: string }) {
                 Chapitre suivant →
               </button>
             )}
+            <button className="btn" onClick={() => window.print()}>🖨 Imprimer ma fiche</button>
             <button className="btn" onClick={() => navigate('')}>Retour à mon parcours</button>
+          </div>
+          <div className="print-sheet">
+            <h1>Chapitre {o.id} — {o.titleFr}</h1>
+            <p><strong>Référence :</strong> CompTIA Security+ SY0-801 §{o.id}</p>
+            <p>{o.summary}</p>
+            <h2>Les notions à retenir</h2>
+            <ol>
+              {sessions.map((s) => (
+                <li key={s.notionId}>
+                  <strong>{s.title}</strong>
+                  <span> — {s.cards.filter((c) => c.kind === 'explain').flatMap((c) => c.blocks).filter((b) => b.type === 'p').map((b) => String(b.text ?? '').replace(/\*\*/g, '')).join(' ').slice(0, 220)}</span>
+                </li>
+              ))}
+            </ol>
+            <h2>Vocabulaire officiel</h2>
+            <ul>
+              {sessions.flatMap((s) => s.cards.filter((c) => c.kind === 'explain').flatMap((c) => c.blocks)).filter((b) => b.type === 'term').map((b, i) => (
+                <li key={i}><strong>{String(b.en ?? '')}</strong> — {String(b.fr ?? '')}</li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

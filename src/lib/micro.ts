@@ -1,6 +1,6 @@
 import { diagramById, quizzes, objectives } from './content'
-import { notionsFor, type Notion } from './notions'
-import type { Block, QuizQuestion } from './types'
+import { notionsFor, notionById, type Notion } from './notions'
+import type { Block, Progress, QuizQuestion } from './types'
 
 export type MicroExercise =
   | { kind: 'quiz'; question: QuizQuestion }
@@ -192,24 +192,78 @@ export interface CourseSession {
   notionId: string
   title: string
   cards: MicroStep[]
+  type: 'course' | 'review'
+  errorId?: string
 }
 
-/** Toutes les sessions du programme, dans l'ordre officiel des objectifs. */
-export function allSessions(): CourseSession[] {
+export function sessionLength(p?: Progress): number {
+  return p?.settings.sessionLength ?? 10
+}
+
+function cardsFor(notion: Notion, minutes: number): MicroStep[] {
+  const count = minutes === 5 ? 2 : minutes === 15 ? 6 : 4
+  const flat = sessionsFor(notion).flat()
+  // Alterne les formats d'exercices pour éviter deux fois le même de suite.
+  const slots = flat.map((s, i) => (s.kind === 'interact' ? i : -1)).filter((i) => i >= 0)
+  const exercises = slots.map((i) => (flat[i] as Extract<MicroStep, { kind: 'interact' }>).exercise)
+  const remaining = [...exercises]
+  const ordered: typeof exercises = []
+  let previous = ''
+  for (const _ of exercises) {
+    let idx = remaining.findIndex((x) => x.kind !== previous)
+    if (idx < 0) idx = 0
+    const [picked] = remaining.splice(idx, 1)
+    ordered.push(picked)
+    previous = picked.kind
+  }
+  ordered.forEach((ex, k) => { if (slots[k] !== undefined) flat[slots[k]] = { ...flat[slots[k]], exercise: ex } as MicroStep })
+  return flat.slice(0, count)
+}
+
+/** Sessions de cours, dans l'ordre officiel des objectifs. */
+export function courseSessions(minutes = 10): CourseSession[] {
   const out: CourseSession[] = []
   for (const o of objectives) {
     if (o.status !== 'complete') continue
     for (const n of notionsFor(o.id)) {
-      out.push({
-        objectiveId: o.id,
-        notionId: n.id,
-        title: n.title,
-        cards: sessionsFor(n).flat().slice(0, 4),
-      })
+      out.push({ objectiveId: o.id, notionId: n.id, title: n.title, cards: cardsFor(n, minutes), type: 'course' })
     }
   }
   return out
 }
+
+/** Sessions de révision générées depuis les erreurs enregistrées. */
+export function reviewSessions(p: Progress): CourseSession[] {
+  return p.errors.slice(0, 30).map((e, i) => {
+    const notion = notionById(e.lessonId ? `${e.lessonId}-n1` : '') ?? notionsFor(e.objectiveId)[0]
+    const bankQuestion = quizzes.find((q) => q.objective === e.objectiveId)?.questions.find((q) => q.q === e.question)
+    const interact: MicroStep = bankQuestion
+      ? { kind: 'interact', id: `rv-it-${e.id}`, label: 'Vérifier', exercise: { kind: 'quiz', question: bankQuestion } }
+      : { kind: 'interact', id: `rv-it-${e.id}`, label: 'Vérifier', exercise: { kind: 'vocab', question: 'Quelle était la réponse attendue ?', pairs: [{ left: e.question, right: e.answer ?? 'Voir la notion' }], explain: e.answer ?? '' } }
+    return {
+      objectiveId: e.objectiveId,
+      notionId: notion?.id ?? '',
+      title: `Réviser : ${e.question.length > 52 ? `${e.question.slice(0, 52)}…` : e.question}`,
+      type: 'review',
+      errorId: e.id,
+      cards: [
+        { kind: 'explain', id: `rv-ex-${e.id}`, label: 'Révision', blocks: [
+          { type: 'p', text: `Question à revoir : ${e.question}` },
+          { type: 'p', text: `Réponse attendue : ${e.answer ?? 'Ouvrez la notion concernée.'}` },
+          { type: 'p', text: notion ? `Notion liée : ${notion.title}.` : `Objectif ${e.objectiveId}.` },
+        ] },
+        interact,
+      ],
+    }
+  })
+}
+
+/** File unique : cours puis révisions, indexée par sessionCursor. */
+export function buildSessionQueue(p: Progress): CourseSession[] {
+  return [...courseSessions(sessionLength(p)), ...reviewSessions(p)]
+}
+
+export function allSessions(): CourseSession[] { return courseSessions() }
 
 export const MICRO_LABELS = {
   visual: 'Observer le schéma',
